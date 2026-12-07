@@ -1,0 +1,123 @@
+'use strict';
+
+/* ===================== Papan ===================== */
+function buildBoard() {
+  const b = $('#board'); if (!b) return;
+  let html = '';
+  boardSpaces.forEach(s => {
+    const p = gridPos(s.id), t = TYPE[s.type];
+    html += '<button class="tile' + (CORNERS.indexOf(s.id) >= 0 ? ' is-corner' : '') + '" type="button" id="tile' + s.id +
+      '" data-tile="' + s.id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + ';--tc:' + t.c + '"' +
+      ' title="' + esc(s.name + ' — ' + t.label) + '" aria-label="' + esc(s.name + ', ' + t.label) + '">' +
+      '<span class="tile__ic">' + ic(spaceIcon(s)) + '</span>' +
+      '<span class="tile__name">' + esc(s.short) + '</span>' +
+      '<span class="tile__tokens"></span></button>';
+  });
+  /* Selamatkan #stage sebelum papan ditimpa; kalau tidak, panel dadu ikut terhapus */
+  const keep = $('#stage');
+  if (keep) document.body.appendChild(keep);
+  b.innerHTML = html;
+  placeStage();
+}
+function buildLegend() {
+  const el = $('#legend'); if (!el) return;
+  el.innerHTML = Object.keys(TYPE).map(k => {
+    const t = TYPE[k];
+    return '<li style="--tc:' + t.c + '"><i></i><span><b>' + esc(t.label) + '</b> — ' + esc(t.about) + '</span></li>';
+  }).join('');
+}
+function buildTileTable() {
+  const el = $('#tileTable'); if (!el) return;
+  el.innerHTML = Object.keys(TYPE).map(k => '<tr><td><b>' + esc(TYPE[k].label) + '</b></td><td>' + esc(TYPE[k].about) + '</td></tr>').join('');
+}
+
+/* ===================== Render ===================== */
+function renderTokens(hopId, landId) {
+  $$('.tile__tokens').forEach(t => { t.innerHTML = ''; });
+  S.players.forEach(p => {
+    const host = $('#tile' + p.pos + ' .tile__tokens'); if (!host) return;
+    const cls = (p.id === hopId ? 'is-hop' : '') + (p.id === landId ? ' is-land' : '');
+    host.insertAdjacentHTML('beforeend', tokenHTML(S.shape, p.id, cls, p.name));
+  });
+  $$('.tile').forEach(t => t.classList.remove('is-active'));
+  const p = cur();
+  if (p && S.started && !S.over) { const t = $('#tile' + p.pos); if (t) t.classList.add('is-active'); }
+}
+function setStage(space) {
+  const t = TYPE[space.type];
+  const ty = $('#stageType'), ti = $('#stageTitle'), de = $('#stageDesc');
+  if (ty) { ty.textContent = t.label; ty.style.setProperty('--tc', t.c); }
+  if (ti) ti.textContent = space.name;
+  if (de) de.textContent = space.desc;
+}
+function renderHud() {
+  const p = cur(); if (!p) return;
+  const tk = $('#hudToken'); if (tk) tk.outerHTML = tokenHTML(S.shape, p.id, '', p.name).replace('class="tk ', 'id="hudToken" class="tk ');
+  const nm = $('#hudName'); if (nm) nm.textContent = S.over ? 'Permainan selesai' : p.name;
+  const lp = $('#hudLap'); if (lp) lp.textContent = Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps;
+  const bo = $('#hudBo'); if (bo) bo.textContent = S.bo + ' jam';
+  const st = $('#stageTurn'); if (st) st.textContent = S.over ? 'Permainan selesai' : 'Giliran ' + p.name;
+  const stk = $('#stageToken'); if (stk) stk.outerHTML = tokenHTML(S.shape, p.id, '', p.name).replace('class="tk ', 'id="stageToken" class="tk ');
+}
+function renderPlayers() {
+  const el = $('#players'); if (!el) return;
+  el.innerHTML = S.players.map((p, i) => {
+    const needs = p.profile.needs.map(id => {
+      const has = p.assets.indexOf(id) >= 0, a = assetById(id);
+      return '<li class="' + (has ? 'has' : '') + '" title="' + (has ? 'Sudah dimiliki' : 'Belum dimiliki') + '">' + ic(has ? 'check' : ASSET_ICON[id]) + esc(a.name) + '</li>';
+    }).join('');
+    return '<article class="pcard' + (i === S.cur && !S.over ? ' is-turn' : '') + '" style="--pc:var(--p' + p.id + ')">' +
+      '<div class="pcard__head">' + tokenHTML(S.shape, p.id) +
+      '<div class="pcard__id"><b>' + esc(p.name) + '</b><span>' + ic(PROFILE_ICON['p' + p.id]) + esc(p.profile.name) + '</span></div>' +
+      (p.ai ? '<span class="chip">Robot</span>' : '') + '</div>' +
+      '<dl class="pcard__stats"><div><dt>KL</dt><dd class="num" data-k="kl">' + p.kl + '</dd></div>' +
+      '<div><dt>Skor</dt><dd class="num" data-k="score">' + p.score + '</dd></div>' +
+      '<div><dt>Putaran</dt><dd class="num">' + Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps + '</dd></div></dl>' +
+      '<ul class="needs" aria-label="Aset yang dibutuhkan ' + esc(p.profile.name) + '">' + needs + '</ul></article>';
+  }).join('');
+  $$('.pcard', el).forEach((card, i) => {
+    const p = S.players[i], prev = S.shown[p.id] || {};
+    ['kl', 'score'].forEach(k => {
+      if (prev[k] !== undefined && prev[k] !== p[k]) { const dd = $('[data-k="' + k + '"]', card); if (dd) dd.classList.add('bump'); }
+    });
+    S.shown[p.id] = { kl: p.kl, score: p.score };
+  });
+  renderHud();
+  renderStrip();
+}
+function renderStrip() {
+  const el = $('#pstrip'); if (!el) return;
+  el.style.setProperty('--n', S.players.length);
+  el.innerHTML = S.players.map((p, i) =>
+    '<div class="pchip' + (i === S.cur && !S.over ? ' is-turn' : '') + '" style="--pc:var(--p' + p.id + ')" title="' + esc(p.name) + '">' +
+    tokenHTML(S.shape, p.id, '', p.name) +
+    '<span class="pchip__kl"><b>' + p.kl + '</b> KL</span>' +
+    '<span class="pchip__v"><b>' + p.score + '</b> skor</span></div>').join('');
+}
+function renderControls() {
+  const p = cur(), human = p && !p.ai && !S.over;
+  const roll = $('#btnRoll'), store = $('#btnStore'), hint = $('#stageHint');
+  if (!roll || !store) return;
+  roll.disabled = !human || S.busy || S.modalOpen;
+  store.disabled = !human || S.moving || S.modalOpen || S.over || (S.busy && !S.storeFromTile);
+  if (hint) hint.textContent = S.over ? 'Permainan selesai.' : !p ? '' : p.ai ? 'Robot sedang bermain…' : S.busy ? '' : 'Lempar dadu untuk melanjutkan.';
+}
+function log(msg, type) {
+  S.log.unshift({ msg: msg, type: type || '' });
+  S.log = S.log.slice(0, 50);
+  const el = $('#log'); if (el) el.innerHTML = S.log.map(l => '<li class="' + l.type + '">' + esc(l.msg) + '</li>').join('');
+  const ll = $('#lastLog'); if (ll) ll.textContent = msg;
+}
+function refresh() { renderPlayers(); renderControls(); }
+
+function showTurnNotice() {
+  const p = cur(); if (!p || S.over) return;
+  const host = $('#fxRoot');
+  const old = $('.turnbar'); if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'turnbar';
+  el.innerHTML = '<div class="turnbar__card">' + tokenHTML(S.shape, p.id) + '<div><span>Giliran</span><b>' + esc(p.name) + '</b></div></div>';
+  host.appendChild(el);
+  clearTimeout(S.noticeTimer);
+  S.noticeTimer = setTimeout(() => el.remove(), rm() ? 500 : 1950);
+}

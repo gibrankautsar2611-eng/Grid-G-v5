@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="voltage" data-bg="doodle" data-device="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Grid Guardian — papan permainan edukasi kesiapsiagaan keluarga menghadapi pemadaman listrik.">
+<title>Grid Guardian — Siaga Sebelum Padam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/overlays.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="bgfx" aria-hidden="true">
+  <div class="bgfx__doodle" id="bgDoodle"></div>
+  <div class="bgfx__float" id="bgFloat"></div>
+</div>
+
+<div class="app">
+
+  <!-- ======================= APPBAR ======================= -->
+  <header class="appbar">
+    <a class="brand" href="#" id="brandLink" aria-label="Grid Guardian — beranda">
+      <span class="brand__mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 4.6 5.4v6.1c0 4.5 3.1 8.1 7.4 9.9 4.3-1.8 7.4-5.4 7.4-9.9V5.4z"/><path d="M12.9 7.6 9.2 12.8h2.9l-.6 3.9 3.6-5.3h-2.8z"/></svg>
+      </span>
+      <span class="brand__txt"><b>Grid Guardian</b><span>Siaga sebelum padam</span></span>
+    </a>
+
+    <nav class="nav" id="nav" role="tablist" aria-label="Navigasi utama">
+      <button class="nav__btn" role="tab" type="button" data-view="play"  aria-selected="true"  data-ic="dice"><span>Main</span></button>
+      <button class="nav__btn" role="tab" type="button" data-view="howto" aria-selected="false" data-ic="book"><span>Cara Main</span></button>
+      <button class="nav__btn" role="tab" type="button" data-view="data"  aria-selected="false" data-ic="save"><span>Data</span></button>
+      <button class="nav__btn" role="tab" type="button" data-view="about" aria-selected="false" data-ic="info"><span>Tentang</span></button>
+    </nav>
+
+    <div class="tools">
+      <button class="iconbtn" type="button" id="btnTheme" aria-label="Ganti tema gelap atau terang"></button>
+      <button class="iconbtn" type="button" id="btnSfx" aria-label="Efek suara" aria-pressed="true"></button>
+      <div class="settings-wrap">
+        <button class="iconbtn" type="button" id="btnSettings" aria-label="Pengaturan tampilan" aria-expanded="false" data-ic="sliders"></button>
+        <div class="settings card" id="settings" hidden>
+          <section>
+            <h4>Mode tampilan</h4>
+            <div class="seg" id="segTheme" role="group" aria-label="Mode tampilan">
+              <button type="button" data-theme="light" aria-pressed="false" data-ic="sun"><span>Terang</span></button>
+              <button type="button" data-theme="dark"  aria-pressed="true"  data-ic="moon"><span>Gelap</span></button>
+            </div>
+          </section>
+          <section>
+            <h4>Warna aksen</h4>
+            <div class="swatches" id="swatches"></div>
+            <p class="hint" id="accentName" style="margin-top:8px"></p>
+          </section>
+          <section>
+            <h4>Latar belakang</h4>
+            <div class="seg" id="segBg" role="group" aria-label="Latar belakang">
+              <button type="button" data-bg="plain"  aria-pressed="false" data-ic="square"><span>Polos</span></button>
+              <button type="button" data-bg="doodle" aria-pressed="true"  data-ic="sparkle"><span>Doodle</span></button>
+            </div>
+          </section>
+          <section>
+            <h4>Suara</h4>
+            <div class="switch"><span>Efek suara (SFX)</span><button type="button" id="swSfx" aria-pressed="true" aria-label="Efek suara"></button></div>
+            <div class="switch"><span>Musik latar</span><button type="button" id="swBgm" aria-pressed="false" aria-label="Musik latar"></button></div>
+            <p class="hint">Suara bawaan dibangkitkan langsung di browser. Lihat tab <b>Data</b> untuk mengganti dengan berkas audio sendiri.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  <!-- ======================= VIEW: MAIN ======================= -->
+  <section id="view-play" class="view" role="tabpanel" aria-label="Permainan">
+
+    <!-- ---------- HOME ---------- -->
+    <div id="home" class="home">
+      <div class="hero">
+        <span class="eyebrow" data-ic="bolt">Papan permainan edukasi kesiapsiagaan</span>
+        <h1>Jaga keluargamu sebelum <em>lampu padam</em>.</h1>
+        <p class="hero__p">Kelilingi 36 petak jaringan listrik Indonesia, jawab kartu siaga, belanja perlengkapan darurat, dan kumpulkan Skor Siaga tertinggi. Setiap kartu memberi penjelasan dan rujukan.</p>
+        <div class="stats">
+          <div class="stat"><b>36</b><span>Petak papan</span></div>
+          <div class="stat"><b>36</b><span>Kartu siaga</span></div>
+          <div class="stat"><b>15–20</b><span>Menit main</span></div>
+        </div>
+        <div class="pills">
+          <span class="pill" data-ic="shuffle">Kartu diacak tiap sesi</span>
+          <span class="pill" data-ic="save">Progres tersimpan otomatis</span>
+          <span class="pill" data-ic="phone">Desktop &amp; mobile</span>
+        </div>
+        <div id="resumeBox" hidden>
+          <div class="card card--pad" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <h3>Ada permainan yang belum selesai</h3>
+              <p class="hint" id="resumeInfo"></p>
+            </div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <button class="btn btn--primary" type="button" id="btnResume" data-ic="play">Lanjutkan</button>
+              <button class="btn btn--ghost" type="button" id="btnDiscard" data-ic="trash">Hapus</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form id="setupForm" class="setup card" novalidate>
+        <header>
+          <h2>Siapkan pemain</h2>
+          <p class="hint">Data ini dipakai untuk menyimpan progres dan rekap hasil belajar.</p>
+        </header>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fName">Nama pemain <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="input" id="fName" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Contoh: Azzam" required>
+          </div>
+          <div class="field">
+            <label for="fAge">Umur <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="input" id="fAge" name="age" type="number" inputmode="numeric" min="5" max="99" placeholder="13" required>
+          </div>
+        </div>
+        <p class="hint" id="idHint">Nama dan umur wajib diisi. Umur 5–99 tahun.</p>
+
+        <div class="field">
+          <label for="fCode">Kode peserta <span class="mini">opsional</span></label>
+          <input class="input" id="fCode" name="code" type="text" maxlength="24" autocomplete="off" placeholder="Contoh: A07">
+          <span class="hint">Isi bila panitia memberi kode, agar hasil bisa dipasangkan dengan pre-test.</span>
+        </div>
+
+        <fieldset class="field">
+          <legend>Penanda bidak <span class="field__req" aria-hidden="true">*</span></legend>
+          <div class="tokens-pick" id="tokenPick"></div>
+          <span class="hint">Bentuk bidak untuk semua pemain. Warna tiap pemain tetap berbeda.</span>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Jumlah pemain</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="mode" value="1p_3ai" checked><span>1 pemain vs 3 robot<small>Latihan sendiri, robot bermain otomatis</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="2p_human"><span>2 pemain bergantian<small>Berdua dalam satu perangkat</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="4p_human"><span>4 pemain bergantian<small>Satu perangkat dipakai bersama</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="extraPlayers" hidden>
+          <legend>Nama pemain lain</legend>
+          <div class="choices" id="extraPlayersBox"></div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Skenario blackout</legend>
+          <div class="choices cols3">
+            <label class="choice"><input type="radio" name="bo" value="24" checked><span>24 jam<small>Sehari penuh</small></span></label>
+            <label class="choice"><input type="radio" name="bo" value="48"><span>48 jam<small>Dua hari</small></span></label>
+            <label class="choice"><input type="radio" name="bo" value="72"><span>72 jam<small>Tiga hari</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Panjang permainan</legend>
+          <div class="choices cols3">
+            <label class="choice"><input type="radio" name="laps" value="2"><span>Singkat<small>2 putaran · ±12 menit</small></span></label>
+            <label class="choice"><input type="radio" name="laps" value="3" checked><span>Standar<small>3 putaran · ±18 menit</small></span></label>
+            <label class="choice"><input type="radio" name="laps" value="4"><span>Maraton<small>4 putaran · ±25 menit</small></span></label>
+          </div>
+        </fieldset>
+
+        <button class="btn btn--primary btn--lg btn--block" type="submit" data-ic="play">Mulai permainan</button>
+      </form>
+    </div>
+
+    <!-- ---------- GAME ---------- -->
+    <div id="game" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="hud">
+        <div class="hud__who">
+          <span class="tk" id="hudToken"></span>
+          <div><span>Giliran</span><b id="hudName">—</b></div>
+        </div>
+        <div class="hud__metrics">
+          <div class="metric"><span>Putaran</span><b id="hudLap" class="num">0/3</b></div>
+          <div class="metric"><span>Waktu</span><b id="hudTime" class="num">00:00</b></div>
+          <div class="metric"><span>Skenario</span><b id="hudBo">24 jam</b></div>
+        </div>
+        <div class="hud__ctrl">
+          <button class="btn btn--sm btn--ghost" type="button" id="btnSaveNow" data-ic="save">Simpan</button>
+          <button class="btn btn--sm btn--danger" type="button" id="btnQuit" data-ic="exit">Keluar</button>
+        </div>
+        <button class="iconbtn hud__info" type="button" id="btnInfo" aria-label="Info permainan" aria-expanded="false" aria-controls="sheet" data-ic="info"></button>
+      </div>
+
+      <div class="game">
+        <div class="board-col">
+          <div class="board" id="board"></div>
+          <div class="pstrip" id="pstrip" aria-label="Ringkasan pemain"></div>
+          <p class="lastlog" id="lastLog" aria-live="polite"></p>
+        </div>
+
+        <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+        <aside class="side-col" id="sheet" aria-label="Info permainan">
+          <div class="sheet__head">
+            <span class="sheet__grip" aria-hidden="true"></span>
+            <b>Info permainan</b>
+            <button class="iconbtn" type="button" id="btnSheetClose" aria-label="Tutup info" data-ic="x"></button>
+          </div>
+          <div class="sheet__menu">
+            <button class="btn btn--sm" type="button" data-go="howto" data-ic="book">Cara Main</button>
+            <button class="btn btn--sm" type="button" data-go="data" data-ic="save">Data</button>
+            <button class="btn btn--sm" type="button" data-go="about" data-ic="info">Tentang</button>
+            <button class="btn btn--sm btn--ghost" type="button" data-go="save" data-ic="save">Simpan</button>
+            <button class="btn btn--sm btn--danger" type="button" data-go="quit" data-ic="exit">Keluar</button>
+          </div>
+          <div class="players" id="players"></div>
+
+          <section class="card panel">
+            <div class="panel__head">
+              <h3>Catatan permainan</h3>
+              <button class="collapse-btn" type="button" data-collapse="log" aria-expanded="true" aria-label="Sembunyikan catatan" data-ic="chevron"></button>
+            </div>
+            <ol class="log" id="log" aria-live="polite"></ol>
+          </section>
+
+          <section class="card panel">
+            <div class="panel__head">
+              <h3>Keterangan petak</h3>
+              <button class="collapse-btn" type="button" data-collapse="legend" aria-expanded="true" aria-label="Sembunyikan keterangan" data-ic="chevron"></button>
+            </div>
+            <ul class="legend" id="legend"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= VIEW: CARA MAIN ======================= -->
+  <section id="view-howto" class="view page" role="tabpanel" aria-label="Cara main" hidden>
+    <div class="page__head">
+      <span class="eyebrow" data-ic="book">Panduan</span>
+      <h1>Cara main Grid Guardian</h1>
+      <p class="lead">Permainan ini tidak mencegah pemadaman. Permainan ini melatih keluarga agar siap menghadapinya.</p>
+    </div>
+
+    <div class="grid2">
+      <article class="card card--pad doc">
+        <h3>Tujuan</h3>
+        <p>Setiap pemain mewakili satu keluarga. Selesaikan putaran mengelilingi papan sesuai panjang permainan yang dipilih. Pemain dengan <b>Skor Siaga</b> tertinggi menang. Bila seri, pemenangnya adalah yang punya lebih banyak aset, lalu lebih banyak KL.</p>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Satu giliran</h3>
+        <ol>
+          <li>Tekan <b>Lempar dadu</b>, bidak berjalan sejumlah mata dadu.</li>
+          <li>Efek petak tempat berhenti dijalankan.</li>
+          <li><b>Toko Siaga</b> dapat dibuka kapan saja sebelum melempar.</li>
+        </ol>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Dua angka penting</h3>
+        <ul>
+          <li><b>Kredit Listrik (KL)</b> — mata uang permainan. Mulai 150 KL, bertambah 25 KL tiap melewati START.</li>
+          <li><b>Skor Siaga</b> — penentu pemenang. Jawaban tepat +10, Kartu Peristiwa +3/−2, Aksi Komunitas +2/+3.</li>
+        </ul>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Profil keluarga</h3>
+        <ul>
+          <li><b>Keluarga dengan bayi</b> — air, obat, lampu</li>
+          <li><b>Keluarga dengan lansia</b> — obat, lampu, radio</li>
+          <li><b>Keluarga dengan alat medis</b> — power bank, panel surya, obat</li>
+          <li><b>Keluarga besar</b> — air, dana darurat, radio</li>
+        </ul>
+      </article>
+    </div>
+
+    <article class="card card--pad doc">
+      <h3>Jenis petak</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Petak</th><th>Yang terjadi</th></tr></thead>
+        <tbody id="tileTable"></tbody>
+      </table></div>
+    </article>
+
+    <article class="card card--pad doc">
+      <h3>Catatan versi uji coba</h3>
+      <p>Jawaban yang belum tepat tidak mengurangi KL, hanya tidak menambah Skor Siaga. Kartu bertanda <b>hati-hati</b> memuat jawaban jebakan, jadi baca semua pilihan sebelum memilih. Rujukan pada tiap kartu masih diperiksa tim dan bukan pedoman keselamatan resmi.</p>
+    </article>
+  </section>
+
+  <!-- ======================= VIEW: DATA ======================= -->
+  <section id="view-data" class="view page" role="tabpanel" aria-label="Data dan progres" hidden>
+    <div class="page__head">
+      <span class="eyebrow" data-ic="save">Data &amp; Progres</span>
+      <h1>Penyimpanan data pemain</h1>
+      <p class="lead">Ringkasan progres yang tersimpan di perangkat ini, beserta panduan teknis untuk pengembang.</p>
+    </div>
+
+    <article class="card card--pad doc">
+      <h3>Progres tersimpan</h3>
+      <dl class="kv" id="progressKv"></dl>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn btn--sm" type="button" id="btnExport" data-ic="download">Unduh cadangan (.json)</button>
+        <label class="btn btn--sm" for="fileImport" data-ic="upload" style="cursor:pointer">Pulihkan cadangan</label>
+        <input id="fileImport" type="file" accept="application/json,.json" class="sr">
+        <button class="btn btn--sm btn--danger" type="button" id="btnWipe" data-ic="trash">Hapus semua data</button>
+      </div>
+      <div class="tbl" style="margin-top:8px"><table>
+        <thead><tr><th>Waktu</th><th>Pemain</th><th>Skor</th><th>Durasi</th><th>Hasil</th></tr></thead>
+        <tbody id="historyTable"></tbody>
+      </table></div>
+    </article>
+
+    <article class="card card--pad doc">
+      <h3>Panduan 1 — Mengganti SFX &amp; musik latar</h3>
+      <p>Secara bawaan semua suara dibangkitkan langsung di browser memakai Web Audio API, jadi tidak ada berkas yang perlu diunduh. Untuk memakai berkas audio sendiri, cukup isi URL pada blok konfigurasi di awal <code>&lt;script&gt;</code>:</p>
+<pre class="code">/* ===== BLOK 1 : AUDIO ===== */
+const AUDIO_SRC = {
+  <b>bgm</b>:      '',   // contoh: 'audio/backsound.mp3'
+  <b>click</b>:    '',   // contoh: 'audio/click.wav'
+  <b>dice</b>:     '',
+  <b>move</b>:     '',
+  <b>correct</b>:  '',
+  <b>wrong</b>:    '',
+  <b>coin</b>:     '',
+  <b>win</b>:      '',
+  <b>blackout</b>: ''
+};
+const AUDIO_VOLUME = { bgm: 0.32, sfx: 0.75 };</pre>
+      <ul>
+        <li>Biarkan kosong (<code>''</code>) → memakai suara sintetis bawaan.</li>
+        <li>Diisi URL → berkas itu yang dipakai, sintetis otomatis dimatikan untuk kunci tersebut.</li>
+        <li>Format aman lintas browser: <code>.mp3</code> atau <code>.m4a</code>. Taruh berkas di folder <code>audio/</code> satu level dengan <code>index.html</code>.</li>
+        <li>Panjang ideal: SFX 0,1–0,8 detik; musik latar 60–120 detik dan <b>loop mulus</b> (potong pada zero-crossing).</li>
+        <li>Browser melarang audio berbunyi sebelum ada interaksi. Musik latar baru menyala setelah klik pertama — itu normal, bukan bug.</li>
+      </ul>
+
+      <h3>Panduan 2 — Agar progres pemain tidak hilang</h3>
+      <p>Ada empat lapis penyimpanan, dari yang paling mudah ke paling tahan lama. Versi ini sudah memakai lapis 1 dan 2.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Cara</th><th>Kapasitas &amp; umur</th><th>Butuh server?</th><th>Cocok untuk</th></tr></thead>
+        <tbody>
+          <tr><td><b>localStorage</b> <span class="mini">dipakai</span></td><td>±5 MB, permanen sampai cache dibersihkan</td><td>Tidak</td><td>Profil, pengaturan, riwayat skor, autosave permainan</td></tr>
+          <tr><td><b>Cookie</b> <span class="mini">dipakai</span></td><td>±4 KB per cookie, umur diatur sendiri</td><td>Tidak</td><td>Cadangan identitas ringkas bila localStorage diblokir (mode penyamaran)</td></tr>
+          <tr><td><b>IndexedDB</b></td><td>Ratusan MB, permanen</td><td>Tidak</td><td>Riwayat jawaban per soal, rekaman sesi besar</td></tr>
+          <tr><td><b>Server / cloud</b></td><td>Tidak terbatas, lintas perangkat</td><td>Ya</td><td>Papan peringkat sekolah, rekap guru, login email</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Yang sudah berjalan di versi ini</b> — tiga kunci <code>localStorage</code> plus satu cookie cadangan:</p>
+<pre class="code">gg.profile.v1    → { name, age, code, token, updatedAt }
+gg.settings.v1   → { theme, accent, bg, sfx, bgm }
+gg.progress.v1   → { games:[...], totals:{ plays, bestScore, totalMs, correct, answered } }
+gg.save.v1       → snapshot permainan berjalan (autosave tiap akhir giliran)
+cookie "gg_uid"  → id acak + nama, umur 365 hari (cadangan bila storage diblokir)</pre>
+      <p><b>Kapan butuh server?</b> Hanya jika salah satu ini dibutuhkan: skor lintas perangkat, papan peringkat antar kelas, rekap otomatis untuk guru, atau login email. Untuk pameran/lomba di satu laptop, <code>localStorage</code> + tombol <b>Unduh cadangan</b> sudah cukup.</p>
+      <p><b>Jalur paling murah bila ingin online</b> (tanpa menulis backend sendiri):</p>
+      <ol>
+        <li><b>Google Form + Apps Script</b> — kirim rekap lewat <code>fetch()</code> ke Web App Apps Script, hasil masuk Google Sheet. Gratis, tanpa server.</li>
+        <li><b>Supabase / Firebase</b> — basis data + autentikasi email siap pakai, kuota gratis besar. Tambahkan satu tabel <code>sessions</code> lalu kirim hasil setiap permainan selesai.</li>
+        <li><b>Server sendiri</b> (Node/Express + SQLite) — perlu hosting, cocok bila data tidak boleh keluar sekolah.</li>
+      </ol>
+      <p><b>Soal email:</b> halaman statis tidak bisa mengirim email sendiri karena kredensial SMTP akan terbuka di kode. Pakai layanan perantara seperti EmailJS/Formspree, atau kirim ke Apps Script lalu biarkan Apps Script yang mengirim email. Jangan pernah menaruh kata sandi email di dalam <code>index.html</code>.</p>
+      <p><b>Uji coba lokal:</b> buka berkas lewat <code>file://</code> tetap bisa memakai localStorage di sebagian besar browser, tetapi cookie sering diblokir. Untuk pengujian yang akurat, jalankan server statis sederhana:</p>
+<pre class="code">python -m http.server 8080      # lalu buka http://localhost:8080
+npx serve .                     # alternatif Node.js</pre>
+
+      <h3>Panduan 3 — Mengganti loading screen</h3>
+      <p>Tersedia tiga gaya. Ubah <b>satu baris</b> di blok konfigurasi:</p>
+<pre class="code">/* ===== BLOK 2 : LOADING SCREEN ===== */
+const LOADER_STYLE = '<b>orbit</b>';   // ganti nilainya saja
+
+// Opsi A → 'orbit'  : cincin energi berputar mengelilingi inti (bawaan)
+// Opsi B → 'grid'   : sembilan sel jaringan listrik menyala bergantian
+// Opsi C → 'bar'    : bilah daya dengan persentase dan tip kesiapsiagaan
+
+const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
+      <p>Jadi untuk memakai Opsi C, baris pertama cukup diubah menjadi <code>const LOADER_STYLE = 'bar';</code>.</p>
+    </article>
+  </section>
+
+  <!-- ======================= VIEW: TENTANG ======================= -->
+  <section id="view-about" class="view page" role="tabpanel" aria-label="Tentang" hidden>
+    <div class="page__head">
+      <span class="eyebrow" data-ic="info">Tentang</span>
+      <h1>Tentang Grid Guardian</h1>
+    </div>
+    <div class="grid2">
+      <article class="card card--pad doc">
+        <h3>Untuk apa</h3>
+        <p>Grid Guardian melatih siswa SMP mengenali tindakan aman dan persiapan keluarga saat listrik padam. Permainan ini tidak mencegah pemadaman; permainan ini membantu orang bersiap menghadapinya.</p>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Pengembang</h3>
+        <p>Tim SMP Sains Al-Qur'an Yogyakarta, untuk lomba I2ASPO.</p>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Status</h3>
+        <p>Versi prototipe untuk uji coba bersama siswa. Rujukan pada setiap kartu masih diperiksa tim. Jangan memakainya sebagai pedoman keselamatan resmi.</p>
+      </article>
+      <article class="card card--pad doc">
+        <h3>Darurat</h3>
+        <p>PLN <b>123</b> · Ambulans <b>119</b> · BPBD setempat. Jauhi kabel putus dan laporkan ke petugas resmi.</p>
+      </article>
+    </div>
+  </section>
+  </main>
+</div>
+
+<div id="stage" class="stage">
+  <div class="stage__turn"><span class="tk" id="stageToken"></span><span id="stageTurn">Menunggu</span></div>
+  <div class="stage__info">
+    <span class="tag" id="stageType">Start</span>
+    <h3 id="stageTitle">Gardu Utama</h3>
+    <p id="stageDesc"></p>
+  </div>
+  <div class="stage__dice">
+    <div class="dice-total" id="diceTotal" aria-live="polite"></div>
+    <div class="dice-wrap"><canvas id="diceCanvas" class="dice-canvas" role="img" aria-label="Dadu"></canvas></div>
+  </div>
+  <div class="stage__actions">
+    <button class="btn btn--primary" type="button" id="btnRoll" data-ic="dice">Lempar dadu</button>
+    <button class="btn" type="button" id="btnStore" data-ic="store">Toko Siaga</button>
+  </div>
+  <p class="stage__hint" id="stageHint" aria-live="polite"></p>
+</div>
+
+<div id="modalRoot"></div>
+<div id="fxRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- Urutan script penting: jangan diubah -->
+<script src="js/config.js"></script>
+<script src="js/helpers.js"></script>
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/board.js"></script>
+<script src="js/game.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
