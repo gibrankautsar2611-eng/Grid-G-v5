@@ -93,7 +93,7 @@ function init() {
     hint.className = 'hint';
 
     const shape = (($('input[name="token"]:checked') || {}).value) || 'pion';
-    const code = $('#fCode').value.trim();
+    const code = '';
     Profile = { name: name, age: age, code: code, token: shape, updatedAt: new Date().toISOString() };
     saveProfile();
 
@@ -202,7 +202,7 @@ function init() {
       Progress = { games: [], totals: { plays: 0, bestScore: 0, totalMs: 0, correct: 0, answered: 0 } };
       Settings = Object.assign({}, DEFAULT_SETTINGS);
       saveSettings(); applySettings();
-      $('#fName').value = ''; $('#fAge').value = ''; $('#fCode').value = '';
+      $('#fName').value = ''; $('#fAge').value = ''; $('#fAge').value = '';
       buildTokenPick(); renderProgress(); checkResume();
       hideModal();
       toast('Semua data dihapus', 'ok', 'trash');

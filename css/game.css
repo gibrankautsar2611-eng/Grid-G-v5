@@ -113,7 +113,7 @@
 .stage__hint { font-size: var(--fs-300); color: var(--text-mute); min-height: 1.2em; text-align: center; }
 
 /* --------- Dadu 3D (canvas) --------- */
-.dice-wrap { width: min(100%, 460px); aspect-ratio: 260 / 150; margin-inline: auto; }
+.dice-wrap { width: min(100%, 460px); aspect-ratio: 260 / 165; margin-inline: auto; }
 .dice-canvas { display: block; width: 100%; height: 100%; }
 
 .dice-total {

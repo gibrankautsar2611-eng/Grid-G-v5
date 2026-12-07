@@ -8,11 +8,13 @@
    Pengaturan yang boleh diubah ada di blok DICE_CFG. */
 const DICE_CFG = {
   DURATION: 1400,       // lama animasi lempar (ms)
-  BOUNCES: [[0.50, 1.25], [0.33, 0.58], [0.21, 0.24], [0.13, 0.08]], // [detik, tinggi relatif ukuran dadu]
+  BOUNCES: [[0.50, 1.1], [0.33, 0.58], [0.21, 0.24], [0.13, 0.08]], // [detik, tinggi relatif ukuran dadu]
   SPIN_TURNS: [2.2, 3.4], // jumlah putaran penuh (min, maks)
   BODY: [255, 255, 252],  // warna badan dadu (putih)
   PIP: '#15130f',         // warna titik (hitam)
-  LIGHT: [-0.3, -0.55, 0.78]
+  LIGHT: [-0.3, -0.55, 0.78],
+  CAM_PITCH: 0.8,        // kemiringan kamera (radian). Besar = dilihat lebih dari atas, kecil = lebih dari depan
+  PERSPECTIVE: 6.5       // makin kecil makin kuat efek perspektifnya
 };
 
 const Dice3D = (() => {
@@ -68,13 +70,11 @@ const Dice3D = (() => {
   let dice = [{ q: [1, 0, 0, 0], x: 0.29, h: 0, face: 1 }, { q: [1, 0, 0, 0], x: 0.71, h: 0, face: 1 }];
   let live = null;   // data animasi yang sedang berjalan
 
-  /* orientasi akhir untuk sebuah sisi: sisi itu menghadap kamera dengan sedikit miring agar tampak 3D */
-  function restQuat(face, seed) {
-    const base = qfromto(FACES[face].n, [0, 0, 1]);
-    const yaw = qaxis([0, 0, 1], seed.yaw);
-    const tilt = qmul(qaxis([1, 0, 0], -0.42), qaxis([0, 1, 0], seed.tiltY));
-    return qmul(tilt, qmul(yaw, base));
-  }
+  /* Dunia: sumbu "atas" = (0,-1,0). Dadu tergeletak di lantai dengan sisi hasil menghadap ke atas,
+     diputar acak pada sumbu vertikal, lalu seluruh adegan dilihat dari kamera yang miring. */
+  const UP = [0, -1, 0];
+  const camQ = () => qaxis([1, 0, 0], -DICE_CFG.CAM_PITCH);
+  function worldRest(face, yaw) { return qmul(qaxis(UP, yaw), qfromto(FACES[face].n, UP)); }
 
   function fit() {
     if (!cv) return;
@@ -104,7 +104,7 @@ const Dice3D = (() => {
   const CIRCLE = (() => { const p = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; p.push([Math.cos(a), Math.sin(a)]); } return p; })();
 
   function drawDie(cx, cy, e, q, lift) {
-    const M = qmat(q), cam = e * 7.5, L = norm(DICE_CFG.LIGHT);
+    const M = qmat(q), cam = e * DICE_CFG.PERSPECTIVE, L = norm(DICE_CFG.LIGHT);
     const scale = 1 + lift * 0.1;
     const proj = p => {                              // p = koordinat lokal (satuan sisi dadu)
       const r = mv(M, p), X = r[0] * e * scale, Y = r[1] * e * scale, Z = r[2] * e * scale, k = cam / (cam - Z);
@@ -152,11 +152,11 @@ const Dice3D = (() => {
     });
   }
 
-  function drawShadow(cx, floorY, e, h) {
+  function drawShadow(cx, floorY, e, h, squash) {
     const k = Math.max(0.35, 1 - h * 0.26), a = 0.34 * (1 - Math.min(0.8, h * 0.4));
     ctx.save();
     ctx.translate(cx, floorY);
-    ctx.scale(1, 0.26);
+    ctx.scale(1, Math.max(0.3, squash * 0.62));
     for (let i = 0; i < 5; i++) {                    // lapisan tipis = tepi bayangan lembut tanpa filter blur
       const r = e * (0.5 + i * 0.075) * k * (1 + h * 0.12);
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -169,12 +169,13 @@ const Dice3D = (() => {
   function render() {
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
-    const e = Math.min(W * 0.2, H * 0.34);
-    const floorY = H - e * 0.42;
+    const e = Math.min(W * 0.2, H * 0.3);
+    const cp = Math.cos(DICE_CFG.CAM_PITCH), sp = Math.sin(DICE_CFG.CAM_PITCH);
+    const floorY = H - e * 0.76;
     dice.forEach(d => {
-      const cx = W * d.x, restY = floorY - e * 0.5;
-      drawShadow(cx, floorY, e, d.h);
-      drawDie(cx, restY - d.h * e, e, d.q, d.h);
+      const cx = W * d.x, restY = floorY - e * 0.5 * cp;
+      drawShadow(cx, floorY, e, d.h, sp);
+      drawDie(cx, restY - d.h * e * (cp + 0.2), e, d.q, d.h);
     });
   }
 
@@ -196,11 +197,11 @@ const Dice3D = (() => {
       d.h = bounceHeight(t);
       d.x = it.restX + it.dx * (1 - easeOut(p));
       const s1 = qaxis(it.a1, it.th1 * k), s2 = qaxis(it.a2, it.th2 * k);
-      d.q = qmul(it.qEnd, qmul(s1, s2));
+      d.q = qmul(camQ(), qmul(s1, qmul(s2, it.qWorld)));
     });
     render();
     if (p < 1) { raf = requestAnimationFrame(step); return; }
-    dice.forEach((d, i) => { d.q = live.items[i].qEnd; d.h = 0; d.x = live.items[i].restX; });
+    dice.forEach((d, i) => { d.q = qmul(camQ(), live.items[i].qWorld); d.h = 0; d.x = live.items[i].restX; });
     render();
     const cb = live.done; live = null; raf = 0;
     if (cb) cb();
@@ -217,7 +218,7 @@ const Dice3D = (() => {
     },
     show(a, b) {                                      // tampilkan dadu diam
       cancelAnimationFrame(raf); live = null; raf = 0;
-      [a, b].forEach((f, i) => { dice[i].face = f; dice[i].h = 0; dice[i].x = i ? 0.71 : 0.29; dice[i].q = restQuat(f, { yaw: i ? 0.2 : -0.18, tiltY: i ? -0.3 : 0.32 }); });
+      [a, b].forEach((f, i) => { dice[i].face = f; dice[i].h = 0; dice[i].x = i ? 0.71 : 0.29; dice[i].q = qmul(camQ(), worldRest(f, i ? 0.55 : -0.4)); });
       if (cv) { fit(); render(); cv.setAttribute('aria-label', 'Dadu menunjukkan ' + a + ' dan ' + b); }
     },
     roll(a, b, done) {                                // kembalikan lama animasi (ms)
@@ -227,11 +228,11 @@ const Dice3D = (() => {
       const reduce = typeof rm === 'function' && rm();
       if (reduce) { this.show(a, b); if (done) setTimeout(done, 0); return 0; }
       const items = [a, b].map((f, i) => {
-        const seed = { yaw: rnd(-0.5, 0.5), tiltY: rnd(0.15, 0.4) * (i ? -1 : 1) };
+        const seed = { yaw: rnd(-0.9, 0.9) };
         const restX = i ? 0.71 : 0.29;
         return {
           restX, dx: (i ? 1 : -1) * rnd(0.06, 0.16),
-          qEnd: restQuat(f, seed),
+          qWorld: worldRest(f, seed.yaw),
           a1: norm([rnd(-1, 1), rnd(-1, 1), rnd(-0.4, 0.4)]), a2: norm([rnd(-0.5, 0.5), rnd(-1, 1), rnd(-1, 1)]),
           th1: Math.PI * 2 * rnd(DICE_CFG.SPIN_TURNS[0], DICE_CFG.SPIN_TURNS[1]) * (Math.random() < 0.5 ? -1 : 1),
           th2: Math.PI * 2 * rnd(1, 2) * (Math.random() < 0.5 ? -1 : 1)
