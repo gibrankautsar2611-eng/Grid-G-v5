@@ -53,6 +53,14 @@ function init() {
     if (Settings.sfx) Audio2.play('click');
   });
   const btnSet = $('#btnSettings'), panel = $('#settings');
+    /* Di layar kecil panel pengaturan dipindah ke <body> supaya "fixed" selalu menempel ke layar. */
+  const panelHome = panel.parentNode, narrow = window.matchMedia('(max-width: 920px)');
+  const placePanel = () => {
+    if (narrow.matches) { if (panel.parentNode !== document.body) document.body.appendChild(panel); }
+    else if (panel.parentNode !== panelHome) panelHome.appendChild(panel);
+  };
+  placePanel();
+  if (narrow.addEventListener) narrow.addEventListener('change', placePanel); else narrow.addListener(placePanel);
   const toggleSettings = open => { panel.hidden = !open; btnSet.setAttribute('aria-expanded', open ? 'true' : 'false'); };
   btnSet.addEventListener('click', () => { Audio2.init(); toggleSettings(panel.hidden); });
   document.addEventListener('click', e => {

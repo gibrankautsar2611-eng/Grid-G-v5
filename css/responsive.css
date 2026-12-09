@@ -122,3 +122,6 @@
 :root[data-device="mobile"] .sheet-backdrop[hidden] { display: none; }
 :root[data-device="mobile"] .side-col { gap: 12px; }
 :root.sheet-open { overflow: hidden; }
+/* Panel pengaturan di HP: backdrop-filter pada .appbar membuat panel "fixed" menempel ke bar, bukan ke layar. */
+:root[data-device="mobile"][data-theme] .appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-raised); }
+:root[data-device="mobile"] .settings { z-index: 90; box-shadow: 0 -10px 40px rgba(0, 0, 0, .35); }

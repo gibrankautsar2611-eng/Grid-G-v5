@@ -203,3 +203,28 @@
 .pchip__v b { color: var(--accent-text); font-family: var(--font-head); font-size: var(--fs-400); }
 .pchip.is-turn { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 12%, var(--surface)); box-shadow: 0 0 0 1px var(--pc); }
 .lastlog { font-size: var(--fs-300); color: var(--text-dim); padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); min-height: 2.4em; line-height: 1.35; }
+/* ====================== DESKTOP: papan setinggi layar ====================== */
+:root:not([data-device="mobile"]) #game:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 14px 18px; align-items: start;
+}
+:root:not([data-device="mobile"]) #game > .game { display: contents; }
+:root:not([data-device="mobile"]) #game > .hud { grid-column: 2; grid-row: 1; }
+:root:not([data-device="mobile"]) .board-col { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 92px; container-type: inline-size; }
+:root:not([data-device="mobile"]) .side-col { grid-column: 2; grid-row: 2; }
+:root:not([data-device="mobile"]) .board {
+  --bs: min(100cqw, calc(100svh - 124px));
+  width: var(--bs); height: var(--bs); aspect-ratio: auto; margin-inline: auto;
+  grid-template-columns: minmax(0, 1.45fr) repeat(8, minmax(0, 1fr)) minmax(0, 1.45fr);
+  grid-template-rows: minmax(0, 1.45fr) repeat(8, minmax(0, 1fr)) minmax(0, 1.45fr);
+}
+@media (max-height: 940px) {
+  :root:not([data-device="mobile"]) .board .stage__turn,
+  :root:not([data-device="mobile"]) .board .stage__info p { display: none; }
+  :root:not([data-device="mobile"]) .dice-wrap { width: min(100%, 38svh); }
+}
+:root:not([data-device="mobile"]) .board .stage { contain: size; }
+:root:not([data-device="mobile"]) .tile { padding: 8px 3px 3px; }
+:root:not([data-device="mobile"]) .tile__ic .ic { width: 16px; height: 16px; }
+:root:not([data-device="mobile"]) .tile__tokens { position: absolute; left: 0; right: 0; bottom: 3px; margin: 0; min-height: 0; pointer-events: none; }
