@@ -75,10 +75,14 @@ function renderPlayers() {
       '<div><dt>Putaran</dt><dd class="num">' + Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps + '</dd></div></dl>' +
       '<ul class="needs" aria-label="Aset yang dibutuhkan ' + esc(p.profile.name) + '">' + needs + '</ul></article>';
   }).join('');
+    let n = 0;
   $$('.pcard', el).forEach((card, i) => {
     const p = S.players[i], prev = S.shown[p.id] || {};
     ['kl', 'score'].forEach(k => {
-      if (prev[k] !== undefined && prev[k] !== p[k]) { const dd = $('[data-k="' + k + '"]', card); if (dd) dd.classList.add('bump'); }
+            if (prev[k] !== undefined && prev[k] !== p[k]) {
+        const dd = $('[data-k="' + k + '"]', card); if (dd) dd.classList.add('bump');
+        showDelta(p, p[k] - prev[k], k === 'kl' ? 'KL' : 'skor', n++);
+      }
     });
     S.shown[p.id] = { kl: p.kl, score: p.score };
   });
@@ -120,4 +124,27 @@ function showTurnNotice() {
   host.appendChild(el);
   clearTimeout(S.noticeTimer);
   S.noticeTimer = setTimeout(() => el.remove(), rm() ? 500 : 1950);
+}
+/* ===================== Angka perubahan (+KL / -KL / +skor) ===================== */
+function deltaSeen(el) { return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'); }
+function deltaTarget(p, unit) {
+  const i = S.players.indexOf(p), k = unit === 'KL' ? 'kl' : 'score';
+  const chip = $$('#pstrip .pchip')[i], card = $$('#players .pcard')[i];
+  const cardVal = card && $('[data-k="' + k + '"]', card);
+  const order = document.documentElement.dataset.device === 'mobile' ? [chip, cardVal] : [cardVal, chip];
+  return order.find(deltaSeen) || null;
+}
+function showDelta(p, v, unit, n) {
+  if (!v || !S.started) return;
+  const target = deltaTarget(p, unit); if (!target) return;
+  const r = target.getBoundingClientRect(), s = document.createElement('span');
+  s.className = 'delta ' + (v > 0 ? 'delta--up' : 'delta--down');
+  s.textContent = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' ' + unit;
+  s.style.left = Math.round(r.left + r.width / 2) + 'px';
+  s.style.top = Math.round(r.top - Math.min(n, 3) * 14) + 'px';
+  s.style.animationDelay = (Math.min(n, 4) * 0.2) + 's';
+  s.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(s);
+  s.addEventListener('animationend', () => s.remove());
+  setTimeout(() => s.remove(), 3200);
 }

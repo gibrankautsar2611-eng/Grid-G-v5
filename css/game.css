@@ -228,3 +228,24 @@
 :root:not([data-device="mobile"]) .tile { padding: 8px 3px 3px; }
 :root:not([data-device="mobile"]) .tile__ic .ic { width: 16px; height: 16px; }
 :root:not([data-device="mobile"]) .tile__tokens { position: absolute; left: 0; right: 0; bottom: 3px; margin: 0; min-height: 0; pointer-events: none; }
+/* --------- Angka perubahan: +25 KL, -190 KL, +10 skor --------- */
+.delta {
+  position: fixed; z-index: 120; pointer-events: none; white-space: nowrap;
+  transform: translate(-50%, -100%); opacity: 0;
+  padding: 2px 9px; border-radius: 999px;
+  font-family: var(--font-head); font-weight: 800; font-size: var(--fs-300); line-height: 1.25;
+  border: 1px solid currentColor; box-shadow: var(--sh-2);
+  animation: deltaFloat 1.5s cubic-bezier(.22, .8, .24, 1) both;
+}
+.delta--up   { color: var(--ok);  background: color-mix(in srgb, var(--ok) 18%, var(--bg-raised)); }
+.delta--down { color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--bg-raised)); }
+@keyframes deltaFloat {
+  0%   { opacity: 0; transform: translate(-50%, calc(-100% + 10px)) scale(.85); }
+  16%  { opacity: 1; transform: translate(-50%, calc(-100% - 2px)) scale(1.06); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - 36px)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .delta { animation: deltaFade 1.5s linear both; transform: translate(-50%, calc(-100% - 6px)); }
+  @keyframes deltaFade { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
+}
