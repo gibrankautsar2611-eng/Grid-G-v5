@@ -36,9 +36,13 @@ function renderTokens(hopId, landId) {
   $$('.tile__tokens').forEach(t => { t.innerHTML = ''; });
   S.players.forEach(p => {
     const host = $('#tile' + p.pos + ' .tile__tokens'); if (!host) return;
-    const cls = (p.id === hopId ? 'is-hop' : '') + (p.id === landId ? ' is-land' : '');
+    const cls = (p.id === hopId ? 'is-hop' : '') + (p.id === landId ? ' is-land' : '') + (cur() && p.id === cur().id && S.started && !S.over ? ' is-turn' : '');
     host.insertAdjacentHTML('beforeend', tokenHTML(S.shape, p.id, cls, p.name));
   });
+  if (landId != null) {                                 // petak berdenyut saat bidak mendarat
+    const lp = S.players.find(x => x.id === landId), lt = lp && $('#tile' + lp.pos);
+    if (lt) { lt.classList.remove('is-pulse'); void lt.offsetWidth; lt.classList.add('is-pulse'); setTimeout(() => lt.classList.remove('is-pulse'), 800); }
+  }
   $$('.tile').forEach(t => t.classList.remove('is-active'));
   const p = cur();
   if (p && S.started && !S.over) { const t = $('#tile' + p.pos); if (t) t.classList.add('is-active'); }
