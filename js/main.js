@@ -72,9 +72,9 @@ function init() {
   panel.addEventListener('click', e => {
     const sw = e.target.closest('.sw');
     if (sw) { Settings.accent = sw.dataset.accent; saveSettings(); applySettings(); Audio2.play('click'); return; }
-    const th = e.target.closest('[data-theme]');
+    const th = e.target.closest('button[data-theme]');
     if (th) { Settings.theme = th.dataset.theme; saveSettings(); applySettings(); Audio2.play('click'); return; }
-    const bg = e.target.closest('[data-bg]');
+    const bg = e.target.closest('button[data-bg]');
     if (bg) { Settings.bg = bg.dataset.bg; saveSettings(); applySettings(); Audio2.play('click'); return; }
     if (e.target.closest('#swSfx')) { Audio2.init(); Audio2.setSfx(!Settings.sfx); applySettings(); return; }
     if (e.target.closest('#swBgm')) { Audio2.init(); Audio2.setBgm(!Settings.bgm); applySettings(); return; }
