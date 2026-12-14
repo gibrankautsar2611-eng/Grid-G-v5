@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="Grid Guardian — papan permainan edukasi kesiapsiagaan keluarga menghadapi pemadaman listrik.">
 <title>Grid Guardian — Siaga Sebelum Padam</title>
-<link rel="icon" type="image/png" href="assets/img/favico`n.png">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/juice.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/rules.css">
+<link rel="stylesheet" href="css/dashboard.css">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true">
@@ -43,7 +44,7 @@
     <nav class="nav" id="nav" role="tablist" aria-label="Navigasi utama">
       <button class="nav__btn" role="tab" type="button" data-view="play"  aria-selected="true"  data-ic="dice"><span>Main</span></button>
       <button class="nav__btn" role="tab" type="button" data-view="howto" aria-selected="false" data-ic="book"><span>Cara Main</span></button>
-      <button class="nav__btn" role="tab" type="button" data-view="data"  aria-selected="false" data-ic="save"><span>Data</span></button>
+      <button class="nav__btn" role="tab" type="button" data-view="data"  aria-selected="false" data-ic="save"><span>Progres</span></button>
       <button class="nav__btn" role="tab" type="button" data-view="about" aria-selected="false" data-ic="info"><span>Tentang</span></button>
     </nav>
 
@@ -76,7 +77,6 @@
             <h4>Suara</h4>
             <div class="switch"><span>Efek suara (SFX)</span><button type="button" id="swSfx" aria-pressed="true" aria-label="Efek suara"></button></div>
             <div class="switch"><span>Musik latar</span><button type="button" id="swBgm" aria-pressed="false" aria-label="Musik latar"></button></div>
-            <p class="hint">Suara bawaan dibangkitkan langsung di browser. Lihat tab <b>Data</b> untuk mengganti dengan berkas audio sendiri.</p>
           </section>
         </div>
       </div>
@@ -92,15 +92,15 @@
       <div class="hero">
         <span class="eyebrow" data-ic="bolt">Papan permainan edukasi kesiapsiagaan</span>
         <h1>Jaga keluargamu sebelum <em>lampu padam</em>.</h1>
-        <p class="hero__p">Kelilingi 36 petak jaringan listrik Indonesia, jawab kartu siaga, belanja perlengkapan darurat, dan kumpulkan Skor Siaga tertinggi. Setiap kartu memberi penjelasan dan rujukan.</p>
+        <p class="hero__p">Kelilingi 36 petak jaringan listrik Indonesia, jawab kartu siaga, belanja perlengkapan darurat, dan kumpulkan Skor Siaga tertinggi.</p>
         <div class="stats">
           <div class="stat"><b>36</b><span>Petak papan</span></div>
           <div class="stat"><b>36</b><span>Kartu siaga</span></div>
-          <div class="stat"><b>15–20</b><span>Menit main</span></div>
+          <div class="stat"><b>15–20</b><span>Durasi Main</span></div>
         </div>
         <div class="pills">
           <span class="pill" data-ic="shuffle">Kartu diacak tiap sesi</span>
-          <span class="pill" data-ic="save">Progres tersimpan otomatis</span>
+          <span class="pill" data-ic="save">Progres tersimpan otomatis</span> 
           <span class="pill" data-ic="phone">Desktop &amp; mobile</span>
         </div>
         <div id="resumeBox" hidden>
@@ -119,34 +119,31 @@
 
       <form id="setupForm" class="setup card" novalidate>
         <header>
-          <h2>Siapkan pemain</h2>
-          <p class="hint">Data ini dipakai untuk menyimpan progres dan rekap hasil belajar.</p>
+          <h2>Bersiaplah!</h2>
         </header>
 
         <div class="row2">
           <div class="field">
-            <label for="fName">Nama pemain <span class="field__req" aria-hidden="true">*</span></label>
+            <label for="fName">Nama Pemain<span class="field__req" aria-hidden="true"></span></label>
             <input class="input" id="fName" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Contoh: Azzam" required>
           </div>
           <div class="field">
-            <label for="fAge">Umur <span class="field__req" aria-hidden="true">*</span></label>
+            <label for="fAge">Umur<span class="field__req" aria-hidden="true"></span></label>
             <input class="input" id="fAge" name="age" type="number" inputmode="numeric" min="5" max="99" placeholder="13" required>
           </div>
         </div>
-        <p class="hint" id="idHint">Nama dan umur wajib diisi. Umur 5–99 tahun.</p>
 
         <fieldset class="field">
-          <legend>Penanda bidak <span class="field__req" aria-hidden="true">*</span></legend>
+          <legend>Bidak<span class="field__req" aria-hidden="true"></span></legend>
           <div class="tokens-pick" id="tokenPick"></div>
-          <span class="hint">Bentuk bidak untuk semua pemain. Warna tiap pemain tetap berbeda.</span>
         </fieldset>
 
         <fieldset class="field">
-          <legend>Jumlah pemain</legend>
+          <legend>Mode</legend>
           <div class="choices">
-            <label class="choice"><input type="radio" name="mode" value="1p_3ai" checked><span>1 pemain vs 3 robot<small>Latihan sendiri, robot bermain otomatis</small></span></label>
-            <label class="choice"><input type="radio" name="mode" value="2p_human"><span>2 pemain bergantian<small>Berdua dalam satu perangkat</small></span></label>
-            <label class="choice"><input type="radio" name="mode" value="4p_human"><span>4 pemain bergantian<small>Satu perangkat dipakai bersama</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="1p_3ai" checked><span>Lawan 3 bot<small>Single player melawan bot</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="2p_human"><span>2 Pemain<small>Dual player lokal</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="4p_human"><span>4 Pemain<small>Multiplayer lokal</small></span></label>
           </div>
         </fieldset>
 
@@ -161,15 +158,6 @@
             <label class="choice"><input type="radio" name="bo" value="24" checked><span>24 jam<small>Sehari penuh</small></span></label>
             <label class="choice"><input type="radio" name="bo" value="48"><span>48 jam<small>Dua hari</small></span></label>
             <label class="choice"><input type="radio" name="bo" value="72"><span>72 jam<small>Tiga hari</small></span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Panjang permainan</legend>
-          <div class="choices cols3">
-            <label class="choice"><input type="radio" name="laps" value="2"><span>Singkat<small>2 putaran · ±12 menit</small></span></label>
-            <label class="choice"><input type="radio" name="laps" value="3" checked><span>Standar<small>3 putaran · ±18 menit</small></span></label>
-            <label class="choice"><input type="radio" name="laps" value="4"><span>Maraton<small>4 putaran · ±25 menit</small></span></label>
           </div>
         </fieldset>
 
@@ -244,7 +232,7 @@
     <div class="page__head">
       <span class="eyebrow" data-ic="book">Panduan</span>
       <h1>Cara main Grid Guardian</h1>
-      <p class="lead">Permainan ini tidak mencegah pemadaman. Permainan ini melatih keluarga agar siap menghadapinya.</p>
+      <p class="lead">Permainan ini tidak mencegah blackout. Permainan ini melatih keluarga agar siap menghadapinya.</p>
     </div>
 
     <div class="grid2">
@@ -263,17 +251,17 @@
       <article class="card card--pad doc">
         <h3>Dua poin penting</h3>
         <ul>
-          <li><b>Kredit Listrik (KL)</b> — mata uang permainan. Mulai 150 KL, bertambah 25 KL tiap melewati START.</li>
-          <li><b>Skor Siaga</b> — penentu pemenang. Jawaban tepat +10, Kartu Peristiwa +3/−2, Aksi Komunitas +2/+3.</li>
+          <li><b>Kredit Listrik (KL):</b> Mata uang permainan. Mulai 150 KL dan bertambah 25 KL tiap melewati START.</li>
+          <li><b>Skor Siaga:</b> penentu pemenang. Jawaban tepat mendapat +10 skor, Kartu Peristiwa mendapat +3/−2 skor, Aksi Komunitas mendapat tambahan +2/+3 skor.</li>
         </ul>
       </article>
       <article class="card card--pad doc">
         <h3>Profil keluarga</h3>
         <ul>
-          <li>Keluarga dengan bayi; air, obat, lampu</li>
-          <li>Keluarga dengan lansia; obat, lampu, radio</li>
-          <li>Keluarga dengan alat medis; power bank, panel surya, obat</li>
-          <li>Keluarga besar; air, dana darurat, radio</li>
+          <li>Keluarga dengan bayi: air, obat &amp; lampu</li>
+          <li>Keluarga dengan lansia: obat, lampu &amp; radio</li>
+          <li>Keluarga dengan alat medis: power bank, panel surya &amp; obat</li>
+          <li>Keluarga besar: air, dana darurat &amp; radio</li>
         </ul>
       </article>
     </div>
@@ -285,6 +273,7 @@
         <tbody id="tileTable"></tbody>
       </table></div>
     </article>
+    </section>
 
   <!-- ======================= VIEW: DATA ======================= -->
   <section id="view-data" class="view page" role="tabpanel" aria-label="Data dan progres" hidden>
@@ -365,7 +354,7 @@ npx serve .                     # alternatif Node.js</pre>
       <h3>Panduan 3 — Mengganti loading screen</h3>
       <p>Tersedia tiga gaya. Ubah <b>satu baris</b> di blok konfigurasi:</p>
 <pre class="code">/* ===== BLOK 2 : LOADING SCREEN ===== */
-const LOADER_STYLE = '<b>orbit</b>';   // ganti nilainya saja
+const LOADER_STYLE = '<b>bar</b>';   // ganti nilainya saja
 
 // Opsi A → 'orbit'  : cincin energi berputar mengelilingi inti (bawaan)
 // Opsi B → 'grid'   : sembilan sel jaringan listrik menyala bergantian
@@ -443,5 +432,6 @@ const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
 <script src="js/juice.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/dashboard.js"></script>
 </body>
 </html>

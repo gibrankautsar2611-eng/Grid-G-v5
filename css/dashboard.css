@@ -1,0 +1,37 @@
+/* Dashboard progres (tab Data) */
+#progressKv { display: none; } /* digantikan dashboard */
+.dash h3 { margin-bottom: 14px; }
+.dash__sub { margin-top: 22px; }
+.dash__rings { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.dring { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dring svg { width: min(100%, 170px); aspect-ratio: 1; transform: rotate(-90deg); }
+.dring__bg { fill: none; stroke: var(--surface-2); stroke-width: 10; }
+.dring__fg {
+  fill: none; stroke-width: 10; stroke-linecap: round;
+  transition: stroke-dasharray 1.1s cubic-bezier(.22, 1, .36, 1);
+}
+.dring--a .dring__fg { stroke: var(--accent); }
+.dring--b .dring__fg { stroke: var(--p2, #5ac8fa); }
+.dring__txt {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: min(100%, 170px); max-height: 170px;
+  aspect-ratio: 1; margin-inline: auto; width: min(100%, 170px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  pointer-events: none;
+}
+.dring__txt b { font-family: var(--font-head); font-size: 1.9rem; line-height: 1; }
+.dring__txt small { font-size: .62rem; color: var(--text-mute); max-width: 70%; margin-top: 4px; }
+.dring__lbl { font-weight: 700; font-size: var(--fs-300); }
+.dash__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.dstat { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px 12px; text-align: center; }
+.dstat span { display: block; font-size: var(--fs-200); color: var(--text-mute); }
+.dstat b { font-family: var(--font-head); font-size: 1.15rem; }
+.dlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dlist__top { display: flex; justify-content: space-between; font-size: var(--fs-300); }
+.dlist small { color: var(--text-mute); font-size: var(--fs-200); }
+.dbar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 4px 0; }
+.dbar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .9s cubic-bezier(.22, 1, .36, 1); }
+@media (max-width: 420px) {
+  .dash__stats { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .dring__txt b { font-size: 1.5rem; }
+}
