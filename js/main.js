@@ -88,7 +88,7 @@ function init() {
     const name = $('#fName').value.trim();
     const ageRaw = $('#fAge').value.trim();
     const age = parseInt(ageRaw, 10);
-    const hint = $('#idHint');
+    const hint = ($('#idHint') || document.createElement('p'));
     const bad = m => {
       hint.textContent = m; hint.className = 'hint err';
       toast(m, 'bad');

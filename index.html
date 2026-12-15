@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/rules.css">
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/art.css"
 </head>
 <body>
 <div class="bgfx" aria-hidden="true">
@@ -131,7 +132,6 @@
             <label for="fAge">Umur<span class="field__req" aria-hidden="true"></span></label>
             <input class="input" id="fAge" name="age" type="number" inputmode="numeric" min="5" max="99" placeholder="13" required>
           </div>
-        </div>
 
         <fieldset class="field">
           <legend>Bidak<span class="field__req" aria-hidden="true"></span></legend>
@@ -150,15 +150,6 @@
         <fieldset class="field" id="extraPlayers" hidden>
           <legend>Nama pemain lain</legend>
           <div class="choices" id="extraPlayersBox"></div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Skenario blackout</legend>
-          <div class="choices cols3">
-            <label class="choice"><input type="radio" name="bo" value="24" checked><span>24 jam<small>Sehari penuh</small></span></label>
-            <label class="choice"><input type="radio" name="bo" value="48"><span>48 jam<small>Dua hari</small></span></label>
-            <label class="choice"><input type="radio" name="bo" value="72"><span>72 jam<small>Tiga hari</small></span></label>
-          </div>
         </fieldset>
 
         <button class="btn btn--primary btn--lg btn--block" type="submit" data-ic="play">Mulai permainan</button>
@@ -373,20 +364,20 @@ const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
     </div>
     <div class="grid2">
       <article class="card card--pad doc">
-        <h3>Untuk apa</h3>
-        <p>Grid Guardian melatih siswa SMP mengenali tindakan aman dan persiapan keluarga saat listrik padam. Permainan ini tidak mencegah pemadaman; permainan ini membantu orang bersiap menghadapinya.</p>
+        <h3>Tujuan</h3>
+        <p>Grid Guardian melatih siswa SMP mengenali tindakan aman dan persiapan keluarga saat listrik padam. Permainan ini tidak mencegah blackout, namun permainan ini mensimulasikan blackout dalam bentuk board game digital agar orang bersiap menghadapinya.</p>
       </article>
       <article class="card card--pad doc">
         <h3>Pengembang</h3>
-        <p>Tim SMP Sains Al-Qur'an Yogyakarta, untuk lomba I2ASPO.</p>
+        <p>Tim SMP Sains Al-Qur'an Yogyakarta, untuk lomba I2ASPO - IYSA.</p>
       </article>
       <article class="card card--pad doc">
         <h3>Status</h3>
-        <p>Versi prototipe untuk uji coba bersama siswa. Rujukan pada setiap kartu masih diperiksa tim. Jangan memakainya sebagai pedoman keselamatan resmi.</p>
+        <p>Web Grid-G Versi 4.0</p>
       </article>
       <article class="card card--pad doc">
-        <h3>Darurat</h3>
-        <p>PLN <b>123</b> · Ambulans <b>119</b> · BPBD setempat. Jauhi kabel putus dan laporkan ke petugas resmi.</p>
+        <h3>Nomor Darurat</h3>
+        <p>PLN <b>123</b> · Ambulans <b>119</b> · BPBD setempat. Jika ada kondisi darurat.</p>
       </article>
     </div>
   </section>
@@ -433,5 +424,6 @@ const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
 <script src="js/layout.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/dashboard.js"></script>
+<script src="js/art.js"></script>
 </body>
 </html>
