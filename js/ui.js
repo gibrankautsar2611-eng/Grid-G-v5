@@ -29,9 +29,9 @@ function applySettings() {
   $$('#segBg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === Settings.bg ? 'true' : 'false'));
   $$('#swatches .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === Settings.accent ? 'true' : 'false'));
   const a = ACCENTS.filter(x => x.id === Settings.accent)[0];
-  const an = $('#accentName'); if (an && a) an.textContent = 'Aksen aktif: ' + a.name;
+  const an = $('#accentName'); if (an && a) an.textContent = t('Aksen aktif: {name}', { name: tr(a.name) });
   const bt = $('#btnTheme');
-  if (bt) { bt.innerHTML = ic(Settings.theme === 'dark' ? 'moon' : 'sun'); bt.setAttribute('aria-label', Settings.theme === 'dark' ? 'Tema gelap aktif, ganti ke terang' : 'Tema terang aktif, ganti ke gelap'); }
+  if (bt) { bt.innerHTML = ic(Settings.theme === 'dark' ? 'moon' : 'sun'); bt.setAttribute('aria-label', t(Settings.theme === 'dark' ? 'Tema gelap aktif, ganti ke terang' : 'Tema terang aktif, ganti ke gelap')); }
   const bs = $('#btnSfx');
   if (bs) { bs.innerHTML = ic(Settings.sfx ? 'vol' : 'mute'); bs.setAttribute('aria-pressed', Settings.sfx ? 'true' : 'false'); bs.classList.toggle('on', Settings.sfx); }
   const sw1 = $('#swSfx'), sw2 = $('#swBgm');
@@ -148,19 +148,19 @@ function loaderMarkup(style) {
   if (style === 'bar') {
     return '<div class="ld-bar" aria-hidden="true">' +
       '<div class="ld-bar__track"><div class="ld-bar__fill" id="ldFill"></div></div>' +
-      '<div class="ld-bar__marks"><span>Gardu</span><span>Transmisi</span><span>Rumah</span></div></div>';
+      '<div class="ld-bar__marks"><span>' + t('Gardu') + '</span><span>' + t('Transmisi') + '</span><span>' + t('Rumah') + '</span></div></div>';
   }
   return '<div class="ld-orbit" aria-hidden="true"><div class="ld-orbit__ring"></div><div class="ld-orbit__ring"></div>' +
     '<div class="ld-orbit__core"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div></div>';
 }
 function runLoader(done) {
   const host = $('#fxRoot');
-  const tip = LOADER_TIPS[Math.floor(Math.random() * LOADER_TIPS.length)];
+  const tip = t(LOADER_TIPS[Math.floor(Math.random() * LOADER_TIPS.length)]);
   const el = document.createElement('div');
   el.className = 'loader';
   el.setAttribute('role', 'status');
   el.innerHTML = '<div class="loader__in">' + loaderMarkup(LOADER_STYLE) +
-    '<div><div class="loader__title">Menyiapkan jaringan…</div>' +
+    '<div><div class="loader__title">' + t('Menyiapkan jaringan…') + '</div>' +
     '<p class="loader__tip">' + esc(tip) + '</p></div>' +
     '<div class="loader__pct" id="ldPct">0%</div></div>';
   host.appendChild(el);

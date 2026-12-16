@@ -5,7 +5,8 @@ let lastFocus = null;
 function showModal(html, opt) {
   const root = $('#modalRoot');
   lastFocus = document.activeElement;
-  root.innerHTML = '<div class="scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc((opt && opt.label) || 'Kartu permainan') + '">' + html + '</div></div>';
+  const label = (opt && opt.label) || 'Kartu permainan';
+  root.innerHTML = '<div class="scrim"><div class="modal" role="dialog" aria-modal="true" data-label="' + esc(label) + '" aria-label="' + esc(t(label)) + '">' + html + '</div></div>';
   S.modalOpen = true;
   renderControls();
   const f = $('[data-focus]', root) || $('button, [href], input, textarea', root);
@@ -32,15 +33,15 @@ function askCard(p, title, sp) {
   }
   const letters = ['A', 'B', 'C', 'D'];
   showModal(
-    '<div class="modal__head"><span class="eyebrow">' + esc(title) + '</span>' +
+    '<div class="modal__head"><span class="eyebrow">' + esc(t(title)) + '</span>' +
     '<span class="mini">' + esc(sp.name) + '</span>' +
-    '<span class="who">Blackout ' + esc(S.bo) + ' jam · ' + esc(p.name) + '</span></div>' +
+    '<span class="who">' + esc(t('Blackout {bo} jam · {name}', { bo: S.bo, name: p.name })) + '</span></div>' +
     '<p class="modal__q">' + esc(card.q) + '</p>' +
-    (card.trap ? '<div class="trap">' + ic('alert') + '<span>Hati-hati, ada jawaban jebakan. Baca semua pilihan.</span></div>' : '') +
+    (card.trap ? '<div class="trap">' + ic('alert') + '<span>' + t('Hati-hati, ada jawaban jebakan. Baca semua pilihan.') + '</span></div>' : '') +
     '<div class="opts" id="opts">' + card.options.map((o, i) =>
       '<button type="button" class="opt" data-act="ans" data-i="' + i + '"><span class="l">' + letters[i] + '</span><span>' + esc(o) + '</span></button>'
     ).join('') + '</div><div id="fb"></div>' +
-    '<div class="modal__foot"><button type="button" class="btn btn--primary" id="nextBtn" data-act="card-next" hidden>Lanjut</button></div>',
+    '<div class="modal__foot"><button type="button" class="btn btn--primary" id="nextBtn" data-act="card-next" hidden>' + t('Lanjut') + '</button></div>',
     { label: title }
   );
 }
@@ -68,9 +69,9 @@ function answer(choice) {
   });
   Audio2.play(ok ? 'correct' : 'wrong');
   $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + ic(ok ? 'check' : 'x') +
-    (ok ? 'Tepat! +10 Skor Siaga' : 'Belum tepat. Skor Siaga tidak bertambah') + '</b>' +
+    t(ok ? 'Tepat! +10 Skor Siaga' : 'Belum tepat. Skor Siaga tidak bertambah') + '</b>' +
     '<p>' + esc(card.explanation) + '</p>' +
-    '<p class="src">Rujukan (sedang diperiksa tim): ' + esc(card.source) + '</p></div>';
+    '<p class="src">' + t('Rujukan (sedang diperiksa tim):') + ' ' + esc(card.source) + '</p></div>';
   const n = $('#nextBtn'); if (n) { n.hidden = false; n.focus(); }
 }
 function drawEvent(p) {
@@ -82,17 +83,17 @@ function drawEvent(p) {
   if (p.ai) { later(finishTurn, rm() ? 200 : 900); return; }
   Audio2.play(ok ? 'correct' : 'wrong');
   showModal(
-    '<div class="modal__head"><span class="eyebrow">Kartu peristiwa</span><span class="who">Giliran ' + esc(p.name) + '</span></div>' +
+    '<div class="modal__head"><span class="eyebrow">' + t('Kartu peristiwa') + '</span><span class="who">' + esc(t('Giliran {name}', { name: p.name })) + '</span></div>' +
     '<h2>' + esc(ev.title) + '</h2><p class="modal__q">' + esc(ev.desc) + '</p>' +
-    '<p class="hint">' + esc(p.profile.name) + ' membutuhkan minimal ' + ev.requiredAssets + ' aset profil untuk melewati peristiwa ini. Dimiliki: ' + owned.length + '.</p>' +
+    '<p class="hint">' + esc(t('{profile} membutuhkan minimal {n} aset profil untuk melewati peristiwa ini. Dimiliki: {own}.', { profile: p.profile.name, n: ev.requiredAssets, own: owned.length })) + '</p>' +
     '<div class="rows">' + p.profile.needs.map(id => {
       const has = p.assets.indexOf(id) >= 0, a = assetById(id);
       return '<div class="srow">' + ic(has ? 'check' : 'x') + '<div class="srow__txt"><b>' + esc(a.name) + '</b></div>' +
-        '<span class="mini" style="color:' + (has ? 'var(--ok)' : 'var(--bad)') + '">' + (has ? 'Siap' : 'Belum ada') + '</span></div>';
+        '<span class="mini" style="color:' + (has ? 'var(--ok)' : 'var(--bad)') + '">' + t(has ? 'Siap' : 'Belum ada') + '</span></div>';
     }).join('') + '</div>' +
-    '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + ic(ok ? 'check' : 'x') + (ok ? 'Siap! +3 Skor Siaga' : 'Belum siap. −2 Skor Siaga') + '</b>' +
-    '<p>' + esc(ev.tip) + '</p><p class="src">Rujukan (sedang diperiksa tim): ' + esc(ev.source) + '</p></div>' +
-    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="event-ok" data-focus>Lanjut</button></div>',
+    '<div class="fb ' + (ok ? 'ok' : 'bad') + '"><b>' + ic(ok ? 'check' : 'x') + t(ok ? 'Siap! +3 Skor Siaga' : 'Belum siap. −2 Skor Siaga') + '</b>' +
+    '<p>' + esc(ev.tip) + '</p><p class="src">' + t('Rujukan (sedang diperiksa tim):') + ' ' + esc(ev.source) + '</p></div>' +
+    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="event-ok" data-focus>' + t('Lanjut') + '</button></div>',
     { label: 'Kartu peristiwa' }
   );
 }
@@ -105,17 +106,17 @@ function openStore(fromTile) {
 function renderStore() {
   const p = S.storePlayer; if (!p) return;
   showModal(
-    '<div class="modal__head"><span class="eyebrow">Toko Siaga</span><span class="who">' + esc(p.name) + ' · <span class="num">' + p.kl + '</span> KL</span></div>' +
-    '<p class="hint">Aset bertanda <b>Dibutuhkan</b> diperiksa oleh Kartu Peristiwa untuk ' + esc(p.profile.name) + '.</p>' +
+    '<div class="modal__head"><span class="eyebrow">' + t('Toko Siaga') + '</span><span class="who">' + esc(p.name) + ' · <span class="num">' + p.kl + '</span> KL</span></div>' +
+    '<p class="hint">' + t('Aset bertanda <b>Dibutuhkan</b> diperiksa oleh Kartu Peristiwa untuk {name}.', { name: esc(p.profile.name) }) + '</p>' +
     '<div class="rows">' + preparednessAssets.map(a => {
       const own = p.assets.indexOf(a.id) >= 0, need = p.profile.needs.indexOf(a.id) >= 0, can = p.kl >= a.price;
       return '<div class="srow' + (need ? ' is-need' : '') + '">' + ic(ASSET_ICON[a.id]) +
-        '<div class="srow__txt"><b>' + esc(a.name) + (need ? ' <span class="mini">Dibutuhkan</span>' : '') + '</b><small>' + esc(a.desc) + '</small></div>' +
-        (own ? '<span class="mini" style="color:var(--ok)">Dimiliki</span>'
+        '<div class="srow__txt"><b>' + esc(a.name) + (need ? ' <span class="mini">' + t('Dibutuhkan') + '</span>' : '') + '</b><small>' + esc(a.desc) + '</small></div>' +
+        (own ? '<span class="mini" style="color:var(--ok)">' + t('Dimiliki') + '</span>'
              : '<button type="button" class="btn btn--sm" data-act="buy" data-id="' + a.id + '"' + (can ? '' : ' disabled') + '>' + a.price + ' KL</button>') +
         '</div>';
     }).join('') + '</div>' +
-    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="store-close" data-focus>Selesai</button></div>',
+    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="store-close" data-focus>' + t('Selesai') + '</button></div>',
     { label: 'Toko Siaga' }
   );
 }
@@ -148,15 +149,15 @@ function openCommunity(p) {
     later(finishTurn, rm() ? 200 : 900);
     return;
   }
-  const icFor = l => l.indexOf('kontak') >= 0 ? 'book' : l.indexOf('grup') >= 0 ? 'cards' : 'users';
+  const icFor = o => { const k = communityActions.indexOf(o); return k === 1 ? 'book' : k === 3 ? 'cards' : 'users'; };
   showModal(
-    '<div class="modal__head"><span class="eyebrow">Aksi komunitas</span><span class="who">Giliran ' + esc(p.name) + '</span></div>' +
-    '<p class="modal__q">Pilih satu aksi gratis. Setiap aksi menambah Skor Siaga.</p>' +
+    '<div class="modal__head"><span class="eyebrow">' + t('Aksi komunitas') + '</span><span class="who">' + esc(t('Giliran {name}', { name: p.name })) + '</span></div>' +
+    '<p class="modal__q">' + t('Pilih satu aksi gratis. Setiap aksi menambah Skor Siaga.') + '</p>' +
     '<div class="opts" id="opts">' + opts.map((o, i) =>
-      '<button type="button" class="opt" data-act="community" data-i="' + i + '"><span class="l">' + ic(icFor(o.label.toLowerCase())) + '</span>' +
+      '<button type="button" class="opt" data-act="community" data-i="' + i + '"><span class="l">' + ic(icFor(o)) + '</span>' +
       '<span>' + esc(o.label) + ' <span class="mini">+' + o.score + '</span></span></button>'
     ).join('') + '</div><div id="fb"></div>' +
-    '<div class="modal__foot"><button type="button" class="btn btn--primary" id="nextBtn" data-act="event-ok" hidden>Lanjut</button></div>',
+    '<div class="modal__foot"><button type="button" class="btn btn--primary" id="nextBtn" data-act="event-ok" hidden>' + t('Lanjut') + '</button></div>',
     { label: 'Aksi komunitas' }
   );
 }
@@ -168,22 +169,22 @@ function pickCommunity(i) {
   Audio2.play('correct');
   log(p.name + ' melakukan aksi komunitas: ' + o.label + ' (+' + o.score + ').', 'ok');
   $$('#opts .opt').forEach((b, k) => { b.disabled = true; b.classList.add(k === i ? 'is-right' : 'is-dim'); });
-  $('#fb').innerHTML = '<div class="fb ok"><b>' + ic('check') + '+' + o.score + ' Skor Siaga</b><p>' + esc(o.tip) + '</p>' +
-    '<p class="src">Rujukan (sedang diperiksa tim): ' + esc(o.source) + '</p></div>';
+  $('#fb').innerHTML = '<div class="fb ok"><b>' + ic('check') + '+' + o.score + ' ' + t('Skor Siaga') + '</b><p>' + esc(o.tip) + '</p>' +
+    '<p class="src">' + t('Rujukan (sedang diperiksa tim):') + ' ' + esc(o.source) + '</p></div>';
   const n = $('#nextBtn'); if (n) { n.hidden = false; n.focus(); }
 }
 
 /* ===================== Inspeksi petak ===================== */
 function inspectTile(id) {
   const sp = boardSpaces[id]; if (!sp) return;
-  const t = TYPE[sp.type];
+  const ty = TYPE[sp.type];
   const here = S.players.filter(p => p.pos === id);
   showModal(
-    '<div class="modal__head"><span class="eyebrow">' + esc(t.label) + '</span><span class="who">Petak ' + (id + 1) + ' dari ' + N + '</span></div>' +
+    '<div class="modal__head"><span class="eyebrow">' + esc(ty.label) + '</span><span class="who">' + esc(t('Petak {n} dari {total}', { n: id + 1, total: N })) + '</span></div>' +
     '<h2>' + esc(sp.name) + '</h2><p class="modal__q" style="font-size:var(--fs-500);font-weight:500">' + esc(sp.desc) + '</p>' +
-    '<div class="fb"><b>' + ic(t.i) + 'Efek petak</b><p>' + esc(t.about) + '</p></div>' +
-    (here.length ? '<p class="hint">Bidak di petak ini: ' + esc(here.map(p => p.name).join(', ')) + '.</p>' : '') +
-    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="close" data-focus>Tutup</button></div>',
+    '<div class="fb"><b>' + ic(ty.i) + t('Efek petak') + '</b><p>' + esc(ty.about) + '</p></div>' +
+    (here.length ? '<p class="hint">' + esc(t('Bidak di petak ini: {names}.', { names: here.map(p => p.name).join(', ') })) + '</p>' : '') +
+    '<div class="modal__foot"><button type="button" class="btn btn--primary" data-act="close" data-focus>' + t('Tutup') + '</button></div>',
     { label: 'Keterangan petak' }
   );
 }
@@ -194,10 +195,11 @@ function playBlackout(kind, done) {
   const el = document.createElement('div');
   el.className = 'blackout';
   el.setAttribute('role', 'alert');
+  el.dataset.kind = kind;
   el.innerHTML = '<div class="blackout__in"><div class="blackout__icon"><svg viewBox="0 0 24 24">' +
     (kind === 'cut' ? ICONS.cut : ICONS.bolt) + '</svg></div>' +
-    '<b>' + (kind === 'cut' ? 'Kabel terputus!' : 'Zona blackout') + '</b>' +
-    '<span>' + (kind === 'cut'
+    '<b>' + t(kind === 'cut' ? 'Kabel terputus!' : 'Zona blackout') + '</b>' +
+    '<span>' + t(kind === 'cut'
       ? 'Bidak dipindahkan ke Zona Blackout. Jauhi kabel putus dan laporkan ke PLN 123.'
       : 'Listrik padam total. Giliran berikutnya kamu membayar biaya perbaikan.') + '</span></div>';
   host.appendChild(el);

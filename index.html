@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/rules.css">
 <link rel="stylesheet" href="css/dashboard.css">
-<link rel="stylesheet" href="css/art.css"
+<link rel="stylesheet" href="css/art.css">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true">
@@ -50,6 +50,7 @@
     </nav>
 
     <div class="tools">
+      <button class="iconbtn" type="button" id="btnLang" aria-label="Bahasa / Language"><b>ID</b></button>
       <button class="iconbtn" type="button" id="btnTheme" aria-label="Ganti tema gelap atau terang"></button>
       <button class="iconbtn" type="button" id="btnSfx" aria-label="Efek suara" aria-pressed="true"></button>
       <div class="settings-wrap">
@@ -60,6 +61,13 @@
             <div class="seg" id="segTheme" role="group" aria-label="Mode tampilan">
               <button type="button" data-theme="light" aria-pressed="false" data-ic="sun"><span>Terang</span></button>
               <button type="button" data-theme="dark"  aria-pressed="true"  data-ic="moon"><span>Gelap</span></button>
+            </div>
+          </section>
+          <section>
+            <h4>Bahasa</h4>
+            <div class="seg" id="segLang" role="group" aria-label="Bahasa">
+              <button type="button" data-lang="id" aria-pressed="true"><span>Indonesia</span></button>
+              <button type="button" data-lang="en" aria-pressed="false"><span>English</span></button>
             </div>
           </section>
           <section>
@@ -92,7 +100,7 @@
     <div id="home" class="home">
       <div class="hero">
         <span class="eyebrow" data-ic="bolt">Papan permainan edukasi kesiapsiagaan</span>
-        <h1>Jaga keluargamu sebelum <em>lampu padam</em>.</h1>
+        <h1 data-i18n-k="heroTitle">Jaga keluargamu sebelum <em>lampu padam</em>.</h1>
         <p class="hero__p">Kelilingi 36 petak jaringan listrik Indonesia, jawab kartu siaga, belanja perlengkapan darurat, dan kumpulkan Skor Siaga tertinggi.</p>
         <div class="stats">
           <div class="stat"><b>36</b><span>Petak papan</span></div>
@@ -132,6 +140,7 @@
             <label for="fAge">Umur<span class="field__req" aria-hidden="true"></span></label>
             <input class="input" id="fAge" name="age" type="number" inputmode="numeric" min="5" max="99" placeholder="13" required>
           </div>
+        </div>
 
         <fieldset class="field">
           <legend>Bidak<span class="field__req" aria-hidden="true"></span></legend>
@@ -229,11 +238,11 @@
     <div class="grid2">
       <article class="card card--pad doc">
         <h3>Tujuan</h3>
-        <p>Setiap pemain mewakili satu keluarga. Selesaikan putaran mengelilingi papan sesuai panjang permainan yang dipilih. Pemain dengan <b>Skor Siaga</b> tertinggi menang. Bila seri, pemenangnya adalah yang punya lebih banyak aset, lalu lebih banyak KL.</p>
+        <p data-i18n-k="goal">Setiap pemain mewakili satu keluarga. Selesaikan putaran mengelilingi papan sesuai panjang permainan yang dipilih. Pemain dengan <b>Skor Siaga</b> tertinggi menang. Bila seri, pemenangnya adalah yang punya lebih banyak aset, lalu lebih banyak KL.</p>
       </article>
       <article class="card card--pad doc">
         <h3>Satu giliran</h3>
-        <ol>
+        <ol data-i18n-k="turn">
           <li>Tekan <b>Lempar dadu</b>, bidak berjalan sejumlah mata dadu.</li>
           <li>Efek petak tempat berhenti dijalankan.</li>
           <li><b>Toko Siaga</b> dapat dibuka kapan saja sebelum melempar.</li>
@@ -241,7 +250,7 @@
       </article>
       <article class="card card--pad doc">
         <h3>Dua poin penting</h3>
-        <ul>
+        <ul data-i18n-k="points">
           <li><b>Kredit Listrik (KL):</b> Mata uang permainan. Mulai 150 KL dan bertambah 25 KL tiap melewati START.</li>
           <li><b>Skor Siaga:</b> penentu pemenang. Jawaban tepat mendapat +10 skor, Kartu Peristiwa mendapat +3/−2 skor, Aksi Komunitas mendapat tambahan +2/+3 skor.</li>
         </ul>
@@ -271,7 +280,7 @@
     <div class="page__head">
       <span class="eyebrow" data-ic="save">Data &amp; Progres</span>
       <h1>Penyimpanan data pemain</h1>
-      <p class="lead">Ringkasan progres yang tersimpan di perangkat ini, beserta panduan teknis untuk pengembang.</p>
+      <p class="lead">Ringkasan progres yang tersimpan di perangkat ini.</p>
     </div>
 
     <article class="card card--pad doc">
@@ -289,71 +298,6 @@
       </table></div>
     </article>
 
-    <article class="card card--pad doc">
-      <h3>Panduan 1 — Mengganti SFX &amp; musik latar</h3>
-      <p>Secara bawaan semua suara dibangkitkan langsung di browser memakai Web Audio API, jadi tidak ada berkas yang perlu diunduh. Untuk memakai berkas audio sendiri, cukup isi URL pada blok konfigurasi di awal <code>&lt;script&gt;</code>:</p>
-<pre class="code">/* ===== BLOK 1 : AUDIO ===== */
-const AUDIO_SRC = {
-  <b>bgm</b>:      '',   // contoh: 'audio/backsound.mp3'
-  <b>click</b>:    '',   // contoh: 'audio/click.wav'
-  <b>dice</b>:     '',
-  <b>move</b>:     '',
-  <b>correct</b>:  '',
-  <b>wrong</b>:    '',
-  <b>coin</b>:     '',
-  <b>win</b>:      '',
-  <b>blackout</b>: ''
-};
-const AUDIO_VOLUME = { bgm: 0.32, sfx: 0.75 };</pre>
-      <ul>
-        <li>Biarkan kosong (<code>''</code>) → memakai suara sintetis bawaan.</li>
-        <li>Diisi URL → berkas itu yang dipakai, sintetis otomatis dimatikan untuk kunci tersebut.</li>
-        <li>Format aman lintas browser: <code>.mp3</code> atau <code>.m4a</code>. Taruh berkas di folder <code>audio/</code> satu level dengan <code>index.html</code>.</li>
-        <li>Panjang ideal: SFX 0,1–0,8 detik; musik latar 60–120 detik dan <b>loop mulus</b> (potong pada zero-crossing).</li>
-        <li>Browser melarang audio berbunyi sebelum ada interaksi. Musik latar baru menyala setelah klik pertama — itu normal, bukan bug.</li>
-      </ul>
-
-      <h3>Panduan 2 — Agar progres pemain tidak hilang</h3>
-      <p>Ada empat lapis penyimpanan, dari yang paling mudah ke paling tahan lama. Versi ini sudah memakai lapis 1 dan 2.</p>
-      <div class="tbl"><table>
-        <thead><tr><th>Cara</th><th>Kapasitas &amp; umur</th><th>Butuh server?</th><th>Cocok untuk</th></tr></thead>
-        <tbody>
-          <tr><td><b>localStorage</b> <span class="mini">dipakai</span></td><td>±5 MB, permanen sampai cache dibersihkan</td><td>Tidak</td><td>Profil, pengaturan, riwayat skor, autosave permainan</td></tr>
-          <tr><td><b>Cookie</b> <span class="mini">dipakai</span></td><td>±4 KB per cookie, umur diatur sendiri</td><td>Tidak</td><td>Cadangan identitas ringkas bila localStorage diblokir (mode penyamaran)</td></tr>
-          <tr><td><b>IndexedDB</b></td><td>Ratusan MB, permanen</td><td>Tidak</td><td>Riwayat jawaban per soal, rekaman sesi besar</td></tr>
-          <tr><td><b>Server / cloud</b></td><td>Tidak terbatas, lintas perangkat</td><td>Ya</td><td>Papan peringkat sekolah, rekap guru, login email</td></tr>
-        </tbody>
-      </table></div>
-      <p><b>Yang sudah berjalan di versi ini</b> — tiga kunci <code>localStorage</code> plus satu cookie cadangan:</p>
-<pre class="code">gg.profile.v1    → { name, age, code, token, updatedAt }
-gg.settings.v1   → { theme, accent, bg, sfx, bgm }
-gg.progress.v1   → { games:[...], totals:{ plays, bestScore, totalMs, correct, answered } }
-gg.save.v1       → snapshot permainan berjalan (autosave tiap akhir giliran)
-cookie "gg_uid"  → id acak + nama, umur 365 hari (cadangan bila storage diblokir)</pre>
-      <p><b>Kapan butuh server?</b> Hanya jika salah satu ini dibutuhkan: skor lintas perangkat, papan peringkat antar kelas, rekap otomatis untuk guru, atau login email. Untuk pameran/lomba di satu laptop, <code>localStorage</code> + tombol <b>Unduh cadangan</b> sudah cukup.</p>
-      <p><b>Jalur paling murah bila ingin online</b> (tanpa menulis backend sendiri):</p>
-      <ol>
-        <li><b>Google Form + Apps Script</b> — kirim rekap lewat <code>fetch()</code> ke Web App Apps Script, hasil masuk Google Sheet. Gratis, tanpa server.</li>
-        <li><b>Supabase / Firebase</b> — basis data + autentikasi email siap pakai, kuota gratis besar. Tambahkan satu tabel <code>sessions</code> lalu kirim hasil setiap permainan selesai.</li>
-        <li><b>Server sendiri</b> (Node/Express + SQLite) — perlu hosting, cocok bila data tidak boleh keluar sekolah.</li>
-      </ol>
-      <p><b>Soal email:</b> halaman statis tidak bisa mengirim email sendiri karena kredensial SMTP akan terbuka di kode. Pakai layanan perantara seperti EmailJS/Formspree, atau kirim ke Apps Script lalu biarkan Apps Script yang mengirim email. Jangan pernah menaruh kata sandi email di dalam <code>index.html</code>.</p>
-      <p><b>Uji coba lokal:</b> buka berkas lewat <code>file://</code> tetap bisa memakai localStorage di sebagian besar browser, tetapi cookie sering diblokir. Untuk pengujian yang akurat, jalankan server statis sederhana:</p>
-<pre class="code">python -m http.server 8080      # lalu buka http://localhost:8080
-npx serve .                     # alternatif Node.js</pre>
-
-      <h3>Panduan 3 — Mengganti loading screen</h3>
-      <p>Tersedia tiga gaya. Ubah <b>satu baris</b> di blok konfigurasi:</p>
-<pre class="code">/* ===== BLOK 2 : LOADING SCREEN ===== */
-const LOADER_STYLE = '<b>bar</b>';   // ganti nilainya saja
-
-// Opsi A → 'orbit'  : cincin energi berputar mengelilingi inti (bawaan)
-// Opsi B → 'grid'   : sembilan sel jaringan listrik menyala bergantian
-// Opsi C → 'bar'    : bilah daya dengan persentase dan tip kesiapsiagaan
-
-const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
-      <p>Jadi untuk memakai Opsi C, baris pertama cukup diubah menjadi <code>const LOADER_STYLE = 'bar';</code>.</p>
-    </article>
   </section>
 
   <!-- ======================= VIEW: TENTANG ======================= -->
@@ -377,7 +321,7 @@ const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
       </article>
       <article class="card card--pad doc">
         <h3>Nomor Darurat</h3>
-        <p>PLN <b>123</b> · Ambulans <b>119</b> · BPBD setempat. Jika ada kondisi darurat.</p>
+        <p data-i18n-k="emergency">PLN <b>123</b> · Ambulans <b>119</b> · BPBD setempat. Jika ada kondisi darurat.</p>
       </article>
     </div>
   </section>
@@ -410,7 +354,9 @@ const LOADER_MS = 2100;        // lama tampil (milidetik)</pre>
 <script src="js/config.js"></script>
 <script src="js/helpers.js"></script>
 <script src="js/data.js"></script>
+<script src="js/data.en.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/state.js"></script>
 <script src="js/ui.js"></script>

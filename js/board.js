@@ -57,10 +57,10 @@ function setStage(space) {
 function renderHud() {
   const p = cur(); if (!p) return;
   const tk = $('#hudToken'); if (tk) tk.outerHTML = tokenHTML(S.shape, p.id, '', p.name).replace('class="tk ', 'id="hudToken" class="tk ');
-  const nm = $('#hudName'); if (nm) nm.textContent = S.over ? 'Permainan selesai' : p.name;
+  const nm = $('#hudName'); if (nm) nm.textContent = S.over ? t('Permainan selesai') : p.name;
   const lp = $('#hudLap'); if (lp) lp.textContent = Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps;
-  const bo = $('#hudBo'); if (bo) bo.textContent = S.bo + ' jam';
-  const st = $('#stageTurn'); if (st) st.textContent = S.over ? 'Permainan selesai' : 'Giliran ' + p.name;
+  const bo = $('#hudBo'); if (bo) bo.textContent = t('{n} jam', { n: S.bo });
+  const st = $('#stageTurn'); if (st) st.textContent = S.over ? t('Permainan selesai') : t('Giliran {name}', { name: p.name });
   const stk = $('#stageToken'); if (stk) stk.outerHTML = tokenHTML(S.shape, p.id, '', p.name).replace('class="tk ', 'id="stageToken" class="tk ');
 }
 function renderPlayers() {
@@ -68,16 +68,16 @@ function renderPlayers() {
   el.innerHTML = S.players.map((p, i) => {
     const needs = p.profile.needs.map(id => {
       const has = p.assets.indexOf(id) >= 0, a = assetById(id);
-      return '<li class="' + (has ? 'has' : '') + '" title="' + (has ? 'Sudah dimiliki' : 'Belum dimiliki') + '">' + ic(has ? 'check' : ASSET_ICON[id]) + esc(a.name) + '</li>';
+      return '<li class="' + (has ? 'has' : '') + '" title="' + t(has ? 'Sudah dimiliki' : 'Belum dimiliki') + '">' + ic(has ? 'check' : ASSET_ICON[id]) + esc(a.name) + '</li>';
     }).join('');
     return '<article class="pcard' + (i === S.cur && !S.over ? ' is-turn' : '') + '" style="--pc:var(--p' + p.id + ')">' +
       '<div class="pcard__head">' + tokenHTML(S.shape, p.id) +
       '<div class="pcard__id"><b>' + esc(p.name) + '</b><span>' + ic(PROFILE_ICON['p' + p.id]) + esc(p.profile.name) + '</span></div>' +
-      (p.ai ? '<span class="chip">Robot</span>' : '') + '</div>' +
+      (p.ai ? '<span class="chip">' + t('Robot') + '</span>' : '') + '</div>' +
       '<dl class="pcard__stats"><div><dt>KL</dt><dd class="num" data-k="kl">' + p.kl + '</dd></div>' +
-      '<div><dt>Skor</dt><dd class="num" data-k="score">' + p.score + '</dd></div>' +
-      '<div><dt>Putaran</dt><dd class="num">' + Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps + '</dd></div></dl>' +
-      '<ul class="needs" aria-label="Aset yang dibutuhkan ' + esc(p.profile.name) + '">' + needs + '</ul></article>';
+      '<div><dt>' + t('Skor') + '</dt><dd class="num" data-k="score">' + p.score + '</dd></div>' +
+      '<div><dt>' + t('Putaran') + '</dt><dd class="num">' + Math.min(p.laps, S.targetLaps) + '/' + S.targetLaps + '</dd></div></dl>' +
+      '<ul class="needs" aria-label="' + esc(t('Aset yang dibutuhkan {name}', { name: p.profile.name })) + '">' + needs + '</ul></article>';
   }).join('');
     let n = 0;
   $$('.pcard', el).forEach((card, i) => {
@@ -85,7 +85,7 @@ function renderPlayers() {
     ['kl', 'score'].forEach(k => {
             if (prev[k] !== undefined && prev[k] !== p[k]) {
         const dd = $('[data-k="' + k + '"]', card); if (dd) dd.classList.add('bump');
-        showDelta(p, p[k] - prev[k], k === 'kl' ? 'KL' : 'skor', n++);
+        showDelta(p, p[k] - prev[k], k === 'kl' ? 'KL' : 'skor', n++);   // unit dipakai sebagai kunci; teksnya diterjemahkan di showDelta
       }
     });
     S.shown[p.id] = { kl: p.kl, score: p.score };
@@ -100,7 +100,7 @@ function renderStrip() {
     '<div class="pchip' + (i === S.cur && !S.over ? ' is-turn' : '') + '" style="--pc:var(--p' + p.id + ')" title="' + esc(p.name) + '">' +
     tokenHTML(S.shape, p.id, '', p.name) +
     '<span class="pchip__kl"><b>' + p.kl + '</b> KL</span>' +
-    '<span class="pchip__v"><b>' + p.score + '</b> skor</span></div>').join('');
+    '<span class="pchip__v"><b>' + p.score + '</b> ' + t('skor') + '</span></div>').join('');
 }
 function renderControls() {
   const p = cur(), human = p && !p.ai && !S.over;
@@ -108,7 +108,7 @@ function renderControls() {
   if (!roll || !store) return;
   roll.disabled = !human || S.busy || S.modalOpen;
   store.disabled = !human || S.moving || S.modalOpen || S.over || (S.busy && !S.storeFromTile);
-  if (hint) hint.textContent = S.over ? 'Permainan selesai.' : !p ? '' : p.ai ? 'Robot sedang bermain…' : S.busy ? '' : 'Lempar dadu untuk melanjutkan.';
+  if (hint) hint.textContent = S.over ? t('Permainan selesai.') : !p ? '' : p.ai ? t('Robot sedang bermain…') : S.busy ? '' : t('Lempar dadu untuk melanjutkan.');
 }
 function log(msg, type) {
   S.log.unshift({ msg: msg, type: type || '' });
@@ -124,7 +124,7 @@ function showTurnNotice() {
   const old = $('.turnbar'); if (old) old.remove();
   const el = document.createElement('div');
   el.className = 'turnbar';
-  el.innerHTML = '<div class="turnbar__card">' + tokenHTML(S.shape, p.id) + '<div><span>Giliran</span><b>' + esc(p.name) + '</b></div></div>';
+  el.innerHTML = '<div class="turnbar__card">' + tokenHTML(S.shape, p.id) + '<div><span>' + t('Giliran') + '</span><b>' + esc(p.name) + '</b></div></div>';
   host.appendChild(el);
   clearTimeout(S.noticeTimer);
   S.noticeTimer = setTimeout(() => el.remove(), rm() ? 500 : 1950);
@@ -143,7 +143,7 @@ function showDelta(p, v, unit, n) {
   const target = deltaTarget(p, unit); if (!target) return;
   const r = target.getBoundingClientRect(), s = document.createElement('span');
   s.className = 'delta ' + (v > 0 ? 'delta--up' : 'delta--down');
-  s.textContent = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' ' + unit;
+  s.textContent = (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' ' + t(unit);
   s.style.left = Math.round(r.left + r.width / 2) + 'px';
   s.style.top = Math.round(r.top - Math.min(n, 3) * 14) + 'px';
   s.style.animationDelay = (Math.min(n, 4) * 0.2) + 's';

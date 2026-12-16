@@ -23,6 +23,7 @@ function pressFX(el, ev) {
 
 /* ===================== Init ===================== */
 function init() {
+  localizeData();
   $$('[data-ic]').forEach(el => { el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)); });
   buildFloaters();
   applySettings();
@@ -35,6 +36,23 @@ function init() {
   syncDevice();
   $('#stage').hidden = true;
 
+  /* --- bahasa --- */
+  window.relocalize = function () {
+    localizeData();
+    buildLegend(); buildTileTable(); buildTokenPick(); checkResume();
+    $('#swatches').innerHTML = swatchHTML();
+    applySettings();
+    if (S.started && S.players.length) {
+      setStage(boardSpaces[cur().pos]);
+      renderPlayers(); renderControls();
+      const hint = $('#stageHint');
+      if (hint && !S.busy && !S.moving && !S.over && !cur().ai) hint.textContent = t('Lempar dadu untuk melanjutkan.');
+    }
+    if (typeof renderProgress === 'function') renderProgress();
+    syncExtraPlayers();
+    i18nApply(document.body);
+  };
+
   /* --- navigasi --- */
   $('#nav').addEventListener('click', e => {
     const b = e.target.closest('.nav__btn'); if (!b) return;
@@ -44,6 +62,7 @@ function init() {
   $('#brandLink').addEventListener('click', e => { e.preventDefault(); showView('play'); });
 
   /* --- tema & pengaturan --- */
+  $('#btnLang').addEventListener('click', () => { Audio2.init(); setLang(I18N.lang === 'en' ? 'id' : 'en'); Audio2.play('click'); });
   $('#btnTheme').addEventListener('click', () => {
     Settings.theme = Settings.theme === 'dark' ? 'light' : 'dark';
     saveSettings(); applySettings(); Audio2.init(); Audio2.play('click');
@@ -66,14 +85,19 @@ function init() {
   document.addEventListener('click', e => {
     if (!panel.hidden && !panel.contains(e.target) && !btnSet.contains(e.target)) toggleSettings(false);
   });
-  $('#swatches').innerHTML = ACCENTS.map(a =>
-    '<button type="button" class="sw" data-accent="' + a.id + '" style="--c:' + a.c + '" aria-pressed="false" title="' + a.name + '" aria-label="Aksen ' + a.name + '"><i></i></button>'
-  ).join('');
+  function swatchHTML() {
+    return ACCENTS.map(a =>
+      '<button type="button" class="sw" data-accent="' + a.id + '" style="--c:' + a.c + '" aria-pressed="false" title="' + esc(tr(a.name)) + '" aria-label="' + esc(tr('Aksen {name}', { name: tr(a.name) })) + '"><i></i></button>'
+    ).join('');
+  }
+  $('#swatches').innerHTML = swatchHTML();
   panel.addEventListener('click', e => {
     const sw = e.target.closest('.sw');
     if (sw) { Settings.accent = sw.dataset.accent; saveSettings(); applySettings(); Audio2.play('click'); return; }
     const th = e.target.closest('button[data-theme]');
     if (th) { Settings.theme = th.dataset.theme; saveSettings(); applySettings(); Audio2.play('click'); return; }
+    const lg = e.target.closest('button[data-lang]');
+    if (lg) { setLang(lg.dataset.lang); Audio2.play('click'); return; }
     const bg = e.target.closest('button[data-bg]');
     if (bg) { Settings.bg = bg.dataset.bg; saveSettings(); applySettings(); Audio2.play('click'); return; }
     if (e.target.closest('#swSfx')) { Audio2.init(); Audio2.setSfx(!Settings.sfx); applySettings(); return; }
@@ -95,9 +119,9 @@ function init() {
     };
     $('#fName').setAttribute('aria-invalid', 'false');
     $('#fAge').setAttribute('aria-invalid', 'false');
-    if (name.length < 2) { $('#fName').setAttribute('aria-invalid', 'true'); $('#fName').focus(); return bad('Nama pemain minimal 2 huruf.'); }
-    if (!ageRaw || isNaN(age) || age < 5 || age > 99) { $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return bad('Umur harus angka 5–99 tahun.'); }
-    hint.textContent = 'Nama dan umur wajib diisi. Umur 5–99 tahun.';
+    if (name.length < 2) { $('#fName').setAttribute('aria-invalid', 'true'); $('#fName').focus(); return bad(t('Nama pemain minimal 2 huruf.')); }
+    if (!ageRaw || isNaN(age) || age < 5 || age > 99) { $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return bad(t('Umur harus angka 5–99 tahun.')); }
+    hint.textContent = t('Nama dan umur wajib diisi. Umur 5–99 tahun.');
     hint.className = 'hint';
 
     const shape = (($('input[name="token"]:checked') || {}).value) || 'pion';
@@ -124,15 +148,15 @@ function init() {
     runLoader(() => { if (!resumeGame(snap)) { Store.del(KEY.save); goHome(); } });
   });
   $('#btnDiscard').addEventListener('click', () => {
-    Store.del(KEY.save); checkResume(); toast('Simpanan dihapus', 'ok', 'trash');
+    Store.del(KEY.save); checkResume(); toast(t('Simpanan dihapus'), 'ok', 'trash');
   });
 
   /* --- HUD --- */
-  $('#btnSaveNow').addEventListener('click', () => { autosave(); toast('Permainan tersimpan', 'ok', 'save'); });
+  $('#btnSaveNow').addEventListener('click', () => { autosave(); toast(t('Permainan tersimpan'), 'ok', 'save'); });
   $('#btnQuit').addEventListener('click', () => {
     autosave();
     goHome();
-    toast('Permainan disimpan, bisa dilanjutkan nanti', 'ok', 'save');
+    toast(t('Permainan disimpan, bisa dilanjutkan nanti'), 'ok', 'save');
   });
 
   /* --- panel info (HP) --- */
@@ -185,8 +209,8 @@ function init() {
       runLoader(() => startGame({ mode: S.mode, bo: S.bo, laps: S.targetLaps, code: S.code, shape: S.shape, names: S.players.map(p => p.name) }));
     } else if (a === 'copy') {
       const ta = $('#recap'); if (!ta) return;
-      const fallback = () => { ta.focus(); ta.select(); b.textContent = 'Tekan Ctrl+C'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => { b.textContent = 'Tersalin'; toast('Rekap tersalin', 'ok'); }, fallback);
+      const fallback = () => { ta.focus(); ta.select(); b.textContent = t('Tekan Ctrl+C'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => { b.textContent = t('Tersalin'); toast(t('Rekap tersalin'), 'ok'); }, fallback);
       else fallback();
     }
   });
@@ -199,21 +223,21 @@ function init() {
     e.target.value = '';
   });
   $('#btnWipe').addEventListener('click', () => {
-    showModal('<div class="modal__head"><span class="eyebrow">' + ic('alert') + 'Konfirmasi</span></div>' +
-      '<h2>Hapus semua data?</h2><p class="hint">Profil, pengaturan, riwayat skor, dan permainan tersimpan akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.</p>' +
-      '<div class="modal__foot"><button type="button" class="btn" data-act="close" data-focus>Batal</button>' +
-      '<button type="button" class="btn btn--danger" id="wipeYes">Ya, hapus</button></div>', { label: 'Konfirmasi hapus data' });
+    showModal('<div class="modal__head"><span class="eyebrow">' + ic('alert') + t('Konfirmasi') + '</span></div>' +
+      '<h2>' + t('Hapus semua data?') + '</h2><p class="hint">' + t('Profil, pengaturan, riwayat skor, dan permainan tersimpan akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.') + '</p>' +
+      '<div class="modal__foot"><button type="button" class="btn" data-act="close" data-focus>' + t('Batal') + '</button>' +
+      '<button type="button" class="btn btn--danger" id="wipeYes">' + t('Ya, hapus') + '</button></div>', { label: 'Konfirmasi hapus data' });
     $('#wipeYes').addEventListener('click', () => {
       Object.keys(KEY).forEach(k => Store.del(KEY[k]));
       setCookie('gg_uid', '', -1);
       Profile = null;
       Progress = { games: [], totals: { plays: 0, bestScore: 0, totalMs: 0, correct: 0, answered: 0 } };
-      Settings = Object.assign({}, DEFAULT_SETTINGS);
+      Settings = Object.assign({}, DEFAULT_SETTINGS, { lang: I18N.lang });
       saveSettings(); applySettings();
       $('#fName').value = ''; $('#fAge').value = ''; $('#fAge').value = '';
       buildTokenPick(); renderProgress(); checkResume();
       hideModal();
-      toast('Semua data dihapus', 'ok', 'trash');
+      toast(t('Semua data dihapus'), 'ok', 'trash');
     });
   });
 
@@ -265,6 +289,8 @@ function init() {
   window.addEventListener('orientationchange', () => setTimeout(syncDevice, 250));
   window.addEventListener('beforeunload', autosave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+
+  relocalize();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

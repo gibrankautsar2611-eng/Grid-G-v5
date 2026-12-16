@@ -25,22 +25,22 @@ function endGame() {
   Audio2.play('win');
   recordProgress(ms, ranked);
   Store.del(KEY.save);
-  const link = (u, t) => u ? '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">' + t + '</a>' : '';
+  const link = (u, label) => u ? '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + '</a>' : '';
   showModal(
-    '<div class="modal__head"><span class="eyebrow">' + ic('medal') + 'Permainan selesai</span><span class="who">' + fmtTime(ms) + ' · ' + esc(S.code || 'tanpa kode') + '</span></div>' +
-    '<h2>Pemenang: ' + esc(w.name) + '</h2>' +
+    '<div class="modal__head"><span class="eyebrow">' + ic('medal') + t('Permainan selesai') + '</span><span class="who">' + fmtTime(ms) + ' · ' + esc(S.code || t('tanpa kode')) + '</span></div>' +
+    '<h2>' + esc(t('Pemenang: {name}', { name: w.name })) + '</h2>' +
     '<div class="standings">' + ranked.map((p, i) =>
       '<div class="stand' + (i === 0 ? ' is-first' : '') + '"><span class="rk">' + (i + 1) + '</span>' +
-      '<div class="stand__id"><b>' + esc(p.name) + '</b><small>' + esc(p.profile.name) + ' · ' + p.assets.length + ' aset · ' + p.kl + ' KL' +
-      (p.ai ? '' : ' · ' + p.correct + '/' + p.answered + ' jawaban tepat') + '</small></div>' +
+      '<div class="stand__id"><b>' + esc(p.name) + '</b><small>' + esc(p.profile.name) + ' · ' + t('{n} aset', { n: p.assets.length }) + ' · ' + p.kl + ' KL' +
+      (p.ai ? '' : ' · ' + t('{c}/{a} jawaban tepat', { c: p.correct, a: p.answered })) + '</small></div>' +
       '<span class="sc num">' + p.score + '</span></div>'
     ).join('') + '</div>' +
-    '<div><p class="hint" style="margin-bottom:6px">Rekap untuk peneliti. Salin lalu tempel ke lembar data (satu baris per pemain).</p>' +
+    '<div><p class="hint" style="margin-bottom:6px">' + t('Rekap untuk peneliti. Salin lalu tempel ke lembar data (satu baris per pemain).') + '</p>' +
     '<textarea class="recap" id="recap" readonly>' + esc(recapText()) + '</textarea></div>' +
-    (CONFIG.POSTTEST_URL || CONFIG.ANGKET_URL ? '<div style="display:flex;gap:9px;flex-wrap:wrap">' + link(CONFIG.POSTTEST_URL, 'Buka post-test') + link(CONFIG.ANGKET_URL, 'Buka angket') + '</div>' : '') +
-    '<div class="modal__foot"><button type="button" class="btn" data-act="copy">Salin rekap</button>' +
-    '<button type="button" class="btn" data-act="home">Beranda</button>' +
-    '<button type="button" class="btn btn--primary" data-act="again" data-focus>Main lagi</button></div>',
+    (CONFIG.POSTTEST_URL || CONFIG.ANGKET_URL ? '<div style="display:flex;gap:9px;flex-wrap:wrap">' + link(CONFIG.POSTTEST_URL, t('Buka post-test')) + link(CONFIG.ANGKET_URL, t('Buka angket')) + '</div>' : '') +
+    '<div class="modal__foot"><button type="button" class="btn" data-act="copy">' + t('Salin rekap') + '</button>' +
+    '<button type="button" class="btn" data-act="home">' + t('Beranda') + '</button>' +
+    '<button type="button" class="btn btn--primary" data-act="again" data-focus>' + t('Main lagi') + '</button></div>',
     { label: 'Hasil permainan' }
   );
 }
@@ -63,7 +63,7 @@ function recordProgress(ms, ranked) {
   t.correct = (t.correct || 0) + me.correct;
   t.answered = (t.answered || 0) + me.answered;
   saveProgress();
-  toast('Hasil tersimpan di perangkat ini', 'ok', 'save');
+  toast(tr('Hasil tersimpan di perangkat ini'), 'ok', 'save');
 }
 
 /* ===================== Autosave & resume ===================== */
@@ -101,7 +101,7 @@ function resumeGame(snap) {
     players: (snap.players || []).map(p => Object.assign({}, p, { profile: familyProfiles[p.profileKey] || familyProfiles.p1 }))
   });
   S.deck = (snap.deck || []).map(cardById).filter(Boolean);
-  if (!S.players.length) { toast('Data simpanan rusak, memulai baru', 'bad'); return false; }
+  if (!S.players.length) { toast(t('Data simpanan rusak, memulai baru'), 'bad'); return false; }
   if (!S.deck.length) S.deck = buildDeck();
   enterGame();
   log('Permainan dilanjutkan.', 'ok');
@@ -116,8 +116,8 @@ function checkResume() {
   if (!snap || !snap.players || !snap.players.length) { box.hidden = true; return; }
   box.hidden = false;
   const d = new Date(snap.at || Date.now());
-  $('#resumeInfo').textContent = MODE_LABEL[snap.mode] + ' · blackout ' + snap.bo + ' jam · ' +
-    fmtTime(snap.elapsed || 0) + ' berjalan · disimpan ' + d.toLocaleString('id-ID');
+  $('#resumeInfo').textContent = MODE_LABEL[snap.mode] + ' · ' + t('blackout {bo} jam', { bo: snap.bo }) + ' · ' +
+    t('{time} berjalan', { time: fmtTime(snap.elapsed || 0) }) + ' · ' + t('disimpan {date}', { date: d.toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID') });
 }
 
 /* ===================== Tab Data ===================== */
@@ -127,22 +127,22 @@ function renderProgress() {
     const t = Progress.totals;
     const acc = t.answered ? Math.round((t.correct / t.answered) * 100) : 0;
     kv.innerHTML =
-      '<div><dt>Pemain</dt><dd>' + esc((Profile && Profile.name) || '—') + '</dd></div>' +
-      '<div><dt>Umur</dt><dd>' + esc((Profile && Profile.age) || '—') + '</dd></div>' +
-      '<div><dt>Permainan selesai</dt><dd class="num">' + (t.plays || 0) + '</dd></div>' +
-      '<div><dt>Skor terbaik</dt><dd class="num">' + (t.bestScore || 0) + '</dd></div>' +
-      '<div><dt>Total waktu main</dt><dd class="num">' + fmtTime(t.totalMs || 0) + '</dd></div>' +
-      '<div><dt>Ketepatan jawaban</dt><dd class="num">' + acc + '%</dd></div>' +
-      '<div><dt>Penyimpanan</dt><dd style="font-size:var(--fs-400)">' + (Store.ok ? 'localStorage aktif' : 'memori sementara') + '</dd></div>' +
-      '<div><dt>Cookie</dt><dd style="font-size:var(--fs-400)">' + (getCookie('gg_uid') ? 'tersimpan' : 'tidak aktif') + '</dd></div>';
+      '<div><dt>' + tr('Pemain') + '</dt><dd>' + esc((Profile && Profile.name) || '—') + '</dd></div>' +
+      '<div><dt>' + tr('Umur') + '</dt><dd>' + esc((Profile && Profile.age) || '—') + '</dd></div>' +
+      '<div><dt>' + tr('Permainan selesai') + '</dt><dd class="num">' + (t.plays || 0) + '</dd></div>' +
+      '<div><dt>' + tr('Skor terbaik') + '</dt><dd class="num">' + (t.bestScore || 0) + '</dd></div>' +
+      '<div><dt>' + tr('Total waktu main') + '</dt><dd class="num">' + fmtTime(t.totalMs || 0) + '</dd></div>' +
+      '<div><dt>' + tr('Ketepatan jawaban') + '</dt><dd class="num">' + acc + '%</dd></div>' +
+      '<div><dt>' + tr('Penyimpanan') + '</dt><dd style="font-size:var(--fs-400)">' + tr(Store.ok ? 'localStorage aktif' : 'memori sementara') + '</dd></div>' +
+      '<div><dt>Cookie</dt><dd style="font-size:var(--fs-400)">' + tr(getCookie('gg_uid') ? 'tersimpan' : 'tidak aktif') + '</dd></div>';
   }
   const tb = $('#historyTable');
   if (tb) {
     tb.innerHTML = Progress.games.length
-      ? Progress.games.slice(0, 15).map(g => '<tr><td>' + esc(new Date(g.at).toLocaleString('id-ID')) + '</td><td>' + esc(g.name) +
+      ? Progress.games.slice(0, 15).map(g => '<tr><td>' + esc(new Date(g.at).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID')) + '</td><td>' + esc(g.name) +
         '</td><td class="num">' + g.score + '</td><td class="num">' + fmtTime(g.ms) + '</td><td>' +
-        (g.win ? 'Menang' : 'Selesai') + ' · ' + g.correct + '/' + g.answered + '</td></tr>').join('')
-      : '<tr><td colspan="5">Belum ada permainan yang tercatat.</td></tr>';
+        tr(g.win ? 'Menang' : 'Selesai') + ' · ' + g.correct + '/' + g.answered + '</td></tr>').join('')
+      : '<tr><td colspan="5">' + tr('Belum ada permainan yang tercatat.') + '</td></tr>';
   }
 }
 function exportBackup() {
@@ -154,7 +154,7 @@ function exportBackup() {
   a.download = 'grid-guardian-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  toast('Cadangan diunduh', 'ok', 'download');
+  toast(t('Cadangan diunduh'), 'ok', 'download');
 }
 function importBackup(file) {
   const fr = new FileReader();
@@ -167,10 +167,10 @@ function importBackup(file) {
       if (d.progress) { Progress = d.progress; saveProgress(); }
       if (d.save) Store.set(KEY.save, d.save);
       fillProfileForm(); renderProgress(); checkResume();
-      toast('Cadangan dipulihkan', 'ok', 'upload');
-    } catch (e) { toast('Berkas cadangan tidak dikenali', 'bad'); }
+      toast(t('Cadangan dipulihkan'), 'ok', 'upload');
+    } catch (e) { toast(t('Berkas cadangan tidak dikenali'), 'bad'); }
   };
-  fr.onerror = () => toast('Gagal membaca berkas', 'bad');
+  fr.onerror = () => toast(t('Gagal membaca berkas'), 'bad');
   fr.readAsText(file);
 }
 
@@ -182,7 +182,7 @@ function buildTokenPick() {
     const s = TOKEN_SHAPES[k];
     const prev = [1, 2, 3].map(i => '<span class="tk" style="--pc:var(--p' + i + ')">' + s.svg + '</span>').join('');
     return '<label class="choice"><input type="radio" name="token" value="' + k + '"' + (k === saved ? ' checked' : '') + '>' +
-      '<span><span class="tk-preview">' + prev + '</span>' + esc(s.name) + '<small>' + esc(s.desc) + '</small></span></label>';
+      '<span><span class="tk-preview">' + prev + '</span>' + esc(t(s.name)) + '<small>' + esc(t(s.desc)) + '</small></span></label>';
   }).join('');
 }
 function syncExtraPlayers() {
@@ -196,7 +196,7 @@ function syncExtraPlayers() {
   $$('input[data-extra]', host).forEach(i => { old[i.dataset.extra] = i.value; });
   let h = '';
   for (let i = 2; i <= n + 1; i++) {
-    h += '<input class="input" type="text" maxlength="24" data-extra="' + i + '" placeholder="Nama pemain ' + i + '" value="' + esc(old[i] || '') + '">';
+    h += '<input class="input" type="text" maxlength="24" data-extra="' + i + '" placeholder="' + esc(t('Nama pemain {n}', { n: i })) + '" value="' + esc(old[i] || '') + '">';
   }
   host.innerHTML = h;
 }

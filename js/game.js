@@ -39,9 +39,10 @@ function nextEvent() {
 /* ===================== Alur permainan ===================== */
 function makePlayers(mode, names) {
   let roster;
-  if (mode === '1p_3ai') roster = [[names[0] || 'Kamu', 0], ['Robot Sumatra', 1], ['Robot Kalimantan', 1], ['Robot Sulawesi', 1]];
-  else if (mode === '2p_human') roster = [[names[0] || 'Pemain 1', 0], [names[1] || 'Pemain 2', 0]];
-  else roster = [[names[0] || 'Pemain 1', 0], [names[1] || 'Pemain 2', 0], [names[2] || 'Pemain 3', 0], [names[3] || 'Pemain 4', 0]];
+  const pl = n => t('Pemain {n}', { n: n });
+  if (mode === '1p_3ai') roster = [[names[0] || t('Kamu'), 0], [t('Robot Sumatra'), 1], [t('Robot Kalimantan'), 1], [t('Robot Sulawesi'), 1]];
+  else if (mode === '2p_human') roster = [[names[0] || pl(1), 0], [names[1] || pl(2), 0]];
+  else roster = [[names[0] || pl(1), 0], [names[1] || pl(2), 0], [names[2] || pl(3), 0], [names[3] || pl(4), 0]];
   return roster.map((r, i) => ({
     id: i + 1, name: r[0], ai: !!r[1], kl: CONFIG.START_KL, pos: 0, laps: 0, score: 0,
     assets: [], profileKey: 'p' + (i + 1), profile: familyProfiles['p' + (i + 1)],
@@ -93,14 +94,14 @@ function rollDice() {
   const d1 = r6(), d2 = r6();
   const total = $('#diceTotal');
   const hint = $('#stageHint');
-  if (hint) hint.textContent = 'Dadu berputar…';
+  if (hint) hint.textContent = t('Dadu berputar…');
   if (total) { total.classList.remove('show'); total.textContent = ''; }
   Audio2.play('dice');
   const dur = Dice3D.roll(d1, d2);
   later(() => {
     Dice3D.finish();
-    if (hint) hint.textContent = p.name + ' mendapat ' + (d1 + d2) + ' (' + d1 + ' + ' + d2 + ')';
-    if (total) { total.textContent = 'Total ' + (d1 + d2); total.classList.add('show'); }
+    if (hint) hint.textContent = t('{name} mendapat {sum} ({a} + {b})', { name: p.name, sum: d1 + d2, a: d1, b: d2 });
+    if (total) { total.textContent = t('Total {n}', { n: d1 + d2 }); total.classList.add('show'); }
     movePlayer(p, d1 + d2);
   }, rm() ? 240 : dur + 120);
 }

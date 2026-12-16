@@ -219,7 +219,7 @@ const Dice3D = (() => {
     show(a, b) {                                      // tampilkan dadu diam
       cancelAnimationFrame(raf); live = null; raf = 0;
       [a, b].forEach((f, i) => { dice[i].face = f; dice[i].h = 0; dice[i].x = i ? 0.71 : 0.29; dice[i].q = qmul(camQ(), worldRest(f, i ? 0.55 : -0.4)); });
-      if (cv) { fit(); render(); cv.setAttribute('aria-label', 'Dadu menunjukkan ' + a + ' dan ' + b); }
+      if (cv) { fit(); render(); cv.setAttribute('aria-label', t('Dadu menunjukkan {a} dan {b}', { a: a, b: b })); }
     },
     roll(a, b, done) {                                // kembalikan lama animasi (ms)
       if (!cv) { if (done) done(); return 0; }
@@ -240,11 +240,11 @@ const Dice3D = (() => {
       });
       dice[0].face = a; dice[1].face = b;
       live = { t0: performance.now(), items, done };
-      cv.setAttribute('aria-label', 'Dadu sedang dilempar');
+      cv.setAttribute('aria-label', t('Dadu sedang dilempar'));
       raf = requestAnimationFrame(step);
       return DICE_CFG.DURATION;
     },
-    finish() { cv && cv.setAttribute('aria-label', 'Dadu menunjukkan ' + dice[0].face + ' dan ' + dice[1].face); },
+    finish() { cv && cv.setAttribute('aria-label', t('Dadu menunjukkan {a} dan {b}', { a: dice[0].face, b: dice[1].face })); },
     redraw() { fit(); render(); }
   };
 })();

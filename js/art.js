@@ -30,7 +30,7 @@ const ART = {
     new MutationObserver(() => {
       const m = modalRoot.querySelector('.modal');
       if (!m || m.querySelector('.modal__art')) return;
-      const key = byLabel[m.getAttribute('aria-label')];
+      const key = byLabel[m.dataset.label || m.getAttribute('aria-label')];
       if (key && ART[key]) m.insertAdjacentHTML('afterbegin', '<div class="modal__art">' + img(key) + '</div>');
     }).observe(modalRoot, { childList: true });
   }
@@ -44,10 +44,10 @@ const ART = {
       if (ART.blackout) inner.insertAdjacentHTML('afterbegin', '<div class="blackout__art">' + img('blackout') + '</div>');
       const title = inner.querySelector('b'), span = inner.querySelector('span');
       if (!title || !span || typeof RULES === 'undefined') return;
-      const tail = RULES.TRAP_MAX_TURNS > 0 ? ' (maksimal ' + RULES.TRAP_MAX_TURNS + ' giliran)' : '';
-      span.textContent = /kabel/i.test(title.textContent)
-        ? 'Bidak dipindahkan ke Zona Blackout. Lempar angka ' + RULES.TRAP_NEEDED + ' untuk keluar. Jauhi kabel putus dan laporkan ke PLN 123.'
-        : 'Listrik padam total. Lempar angka ' + RULES.TRAP_NEEDED + ' pada salah satu dadu untuk keluar' + tail + '.';
+      const tail = RULES.TRAP_MAX_TURNS > 0 ? t(' (maksimal {max} giliran)', { max: RULES.TRAP_MAX_TURNS }) : '';
+      span.textContent = n.dataset.kind === 'cut'
+        ? t('Bidak dipindahkan ke Zona Blackout. Lempar angka {need} untuk keluar. Jauhi kabel putus dan laporkan ke PLN 123.', { need: RULES.TRAP_NEEDED })
+        : t('Listrik padam total. Lempar angka {need} pada salah satu dadu untuk keluar{tail}.', { need: RULES.TRAP_NEEDED, tail: tail });
     }))).observe(fx, { childList: true });
   }
 })();

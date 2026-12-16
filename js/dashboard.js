@@ -2,7 +2,7 @@
 
 /* ===== Dashboard progres (tab Data) =====
    Dimuat setelah rules.js. Membungkus renderProgress() dari progress.js. */
-const DASH_T = {
+const DASH_ID = {
   title: 'Ringkasan progres',
   acc: 'Akurasi jawaban',
   accSub: 'jawaban tepat',
@@ -17,6 +17,8 @@ const DASH_T = {
   win: 'Menang',
   done: 'Selesai'
 };
+const DASH_T = {};
+Object.keys(DASH_ID).forEach(k => Object.defineProperty(DASH_T, k, { get() { return t(DASH_ID[k]); } }));
 const DASH_C = 2 * Math.PI * 42;
 
 function dashRing(cls, pct, big, label, sub) {
@@ -56,7 +58,7 @@ function dashHtml() {
   const maxScore = Math.max.apply(null, g.slice(0, 5).map(x => x.score || 0).concat([1]));
   h += '<ul class="dlist">' + g.slice(0, 5).map(x => {
     const w = Math.round(((x.score || 0) / maxScore) * 100);
-    return '<li><div class="dlist__top"><span>' + esc(new Date(x.at).toLocaleDateString('id-ID')) + ' · ' + fmtTime(x.ms || 0) +
+    return '<li><div class="dlist__top"><span>' + esc(new Date(x.at).toLocaleDateString(I18N.lang === 'en' ? 'en-GB' : 'id-ID')) + ' · ' + fmtTime(x.ms || 0) +
       '</span><b class="num">' + (x.score || 0) + '</b></div>' +
       '<div class="dbar"><i data-w="' + w + '" style="width:0"></i></div>' +
       '<small>' + (x.win ? DASH_T.win : DASH_T.done) + ' · ' + (x.correct || 0) + '/' + (x.answered || 0) + '</small></li>';
