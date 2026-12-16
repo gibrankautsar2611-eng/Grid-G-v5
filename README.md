@@ -52,3 +52,8 @@ Ubah `LOADER_STYLE` di `js/config.js`: `'orbit'`, `'grid'`, atau `'bar'`. Lama t
 - `js/i18n.js`: fungsi `t(teksIndonesia, {param})`, kamus Inggris, `setLang()`, dan penerjemah teks statis HTML.
 - `js/data.en.js`: kartu, aset, peristiwa, dan aksi komunitas bahasa Inggris (urutan sama dengan `data.js`).
 - Pilihan bahasa disimpan di `Settings.lang`. Teks baru: tulis dalam bahasa Indonesia lewat `t('...')` lalu tambahkan padanan Inggris di kamus `EN` pada `js/i18n.js`.
+
+
+## Animasi kontrol
+
+`css/motion.css` menghaluskan transisi tombol navigasi, tombol menu, switch, dan pilihan segmented tanpa mengubah bentuk atau warna kontrol. Efeknya berlaku di desktop dan HP, serta menghormati pengaturan sistem `prefers-reduced-motion`.
