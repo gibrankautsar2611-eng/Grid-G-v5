@@ -1,0 +1,90 @@
+/* ============================================================================
+   KIT TOMBOL "GAME" — tombol tebal, timbul, dan terasa bisa ditekan.
+   Dimuat PALING AKHIR (setelah responsive.css), jadi menimpa gaya tombol lama
+   tanpa mengubah file lain. Hapus <link> ke file ini untuk kembali ke gaya lama.
+   Atur ketebalan tombol lewat --d, warna lewat --f (wajah), --t (atas), --e (tepi bawah).
+   ========================================================================== */
+
+/* ---------- Warna tiap jenis tombol ---------- */
+.btn, .iconbtn {
+  --f: #2B5BD7; --t: #5A8AF5; --e: #102A71; --ink: #FFFDF0; --d: 5px;
+}
+.btn--primary {
+  --f: var(--accent);
+  --t: color-mix(in srgb, var(--accent) 60%, #fff);
+  --e: color-mix(in srgb, var(--accent) 52%, #000);
+  --ink: var(--accent-ink);
+}
+.btn--ghost  { --f: var(--surface-2); --t: var(--surface-3); --e: var(--line-strong); --ink: var(--text); --d: 4px; }
+.btn--danger { --f: #E8493F; --t: #FF7468; --e: #9C241C; --ink: #fff; }
+.btn--sm     { --d: 3px; }
+
+/* ---------- Tombol utama ---------- */
+.btn,
+.btn:hover:not(:disabled),
+.btn:active:not(:disabled) {
+  border: 0; border-radius: 16px;
+  background: linear-gradient(180deg, var(--t) 0%, var(--f) 62%);
+  color: var(--ink);
+  font-weight: 800; letter-spacing: .01em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .18);
+}
+.btn {
+  box-shadow: 0 var(--d) 0 var(--e), 0 calc(var(--d) + 5px) 14px rgba(0, 0, 0, .26),
+              inset 0 2px 0 rgba(255, 255, 255, .38), inset 0 -3px 0 rgba(0, 0, 0, .1);
+  transform: translateY(0);
+  transition: transform .12s var(--ease-spring), box-shadow .12s ease, filter .16s linear, opacity .16s linear;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px); filter: brightness(1.07);
+  box-shadow: 0 calc(var(--d) + 2px) 0 var(--e), 0 calc(var(--d) + 9px) 18px rgba(0, 0, 0, .28),
+              inset 0 2px 0 rgba(255, 255, 255, .42), inset 0 -3px 0 rgba(0, 0, 0, .1);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(var(--d)); filter: brightness(.96);
+  box-shadow: 0 0 0 var(--e), 0 2px 6px rgba(0, 0, 0, .3),
+              inset 0 2px 0 rgba(255, 255, 255, .25), inset 0 -2px 0 rgba(0, 0, 0, .12);
+  transition-duration: .05s;
+}
+.btn:disabled { opacity: .55; filter: grayscale(.65) brightness(.88); cursor: not-allowed; }
+.btn--ghost, .btn--ghost:hover:not(:disabled), .btn--ghost:active:not(:disabled) { text-shadow: none; }
+.btn:focus-visible { outline: 3px solid rgb(var(--accent-rgb) / .7); outline-offset: 3px; }
+
+/* ---------- Tombol ikon (pengaturan, suara, tema, info) ---------- */
+.iconbtn,
+.iconbtn:hover {
+  border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-3) 0%, var(--surface-2) 70%);
+  color: var(--text);
+}
+.iconbtn {
+  box-shadow: 0 3px 0 var(--line-strong), 0 7px 12px rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .14);
+  transition: transform .12s var(--ease-spring), box-shadow .12s ease, filter .16s linear;
+}
+.iconbtn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.iconbtn:active { transform: translateY(3px) scale(.97); box-shadow: 0 0 0 var(--line-strong), 0 2px 5px rgba(0, 0, 0, .25); }
+.iconbtn[aria-expanded="true"], .iconbtn.on {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 60%, #fff) 0%, var(--accent) 70%);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 52%, #000), 0 7px 14px rgb(var(--accent-rgb) / .3), inset 0 2px 0 rgba(255, 255, 255, .4);
+}
+
+/* ---------- Menu atas: tab yang aktif jadi tombol timbul ---------- */
+.nav__btn[aria-selected="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 60%, #fff) 0%, var(--accent) 70%);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 52%, #000), 0 6px 12px rgb(var(--accent-rgb) / .28), inset 0 2px 0 rgba(255, 255, 255, .4);
+  font-weight: 800;
+}
+
+/* ---------- Ajakan melempar dadu: tombol bernapas pelan saat giliran Anda ---------- */
+#btnRoll:not(:disabled) { animation: ctaBreathe 2s ease-in-out infinite; }
+@keyframes ctaBreathe {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+#btnRoll:hover:not(:disabled), #btnRoll:active:not(:disabled) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #btnRoll:not(:disabled) { animation: none; }
+  .btn, .iconbtn { transition: none; }
+}

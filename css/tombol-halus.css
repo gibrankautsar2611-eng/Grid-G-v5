@@ -1,0 +1,46 @@
+/* ============================================================================
+   TOMBOL HALUS — gerak natural dengan kurva (tekan cepat, lepas membal pelan)
+   Tempel di css/motion.css (atau paling akhir css/kit.css). Atur nilai di blok :root berikut.
+   ========================================================================== */
+:root {
+  --btn-enter:   .22s;                                   /* lama saat kursor mendekat (hover) */
+  --btn-press:   .07s;                                   /* lama saat ditekan */
+  --btn-release: .45s;                                   /* lama saat dilepas / kursor pergi */
+  --curve-out:    cubic-bezier(.22, 1, .36, 1);          /* melambat halus di ujung gerak */
+  --curve-press:  cubic-bezier(.3, 0, .6, 1);            /* cepat dan tegas */
+  --curve-spring: cubic-bezier(.34, 1.45, .64, 1);       /* melampaui sedikit lalu kembali (membal) */
+}
+.btn, .iconbtn, .nav__btn {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  /* keadaan diam / lepas: membal pelan, bayangan dan bayangan bergerak bersamaan */
+  transition:
+    transform var(--btn-release) var(--curve-spring),
+    box-shadow var(--btn-release) var(--curve-out),
+    filter var(--btn-release) var(--curve-out),
+    background-color .3s var(--curve-out),
+    color .3s var(--curve-out),
+    opacity .25s var(--curve-out);
+}
+.btn:hover:not(:disabled), .iconbtn:hover:not(:disabled) {
+  transition:
+    transform var(--btn-enter) var(--curve-out),
+    box-shadow var(--btn-enter) var(--curve-out),
+    filter var(--btn-enter) var(--curve-out);
+}
+.btn:active:not(:disabled), .iconbtn:active:not(:disabled) {
+  transition:
+    transform var(--btn-press) var(--curve-press),
+    box-shadow var(--btn-press) var(--curve-press),
+    filter var(--btn-press) var(--curve-press);
+}
+/* menu atas: pil aktif berpindah dengan lembut */
+.nav__btn { transition: transform var(--btn-release) var(--curve-spring), background-color .35s var(--curve-out), box-shadow .35s var(--curve-out), color .25s var(--curve-out); }
+.nav__btn:active { transform: scale(.96); transition-duration: var(--btn-press); }
+@media (hover: none) {                                    /* layar sentuh: tidak ada hover tersangkut */
+  .btn:hover:not(:disabled), .iconbtn:hover:not(:disabled) { transform: none; filter: none; }
+}
+
+/* efek pop klik lama bentrok dengan tombol timbul -> matikan untuk tombol game */
+.btn.press, .iconbtn.press, .nav__btn.press { animation: none; }

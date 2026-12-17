@@ -1,0 +1,141 @@
+/* ============================================================================
+   MOTION — smooth, restrained interaction transitions.
+   Motion only: existing button shapes, colors, shadows, and sizes stay unchanged.
+   Loaded last so it applies consistently on desktop and mobile.
+   ========================================================================== */
+
+:root {
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-spring: cubic-bezier(.2, 1.28, .36, 1);
+}
+
+button,
+a.btn,
+.choice > span {
+  transition-duration: .28s;
+  transition-timing-function: var(--motion-ease);
+}
+
+.btn,
+.iconbtn,
+.nav__btn,
+.seg button,
+.switch button,
+.sw,
+.sw i,
+.opt,
+.choice > span,
+.tile,
+.collapse-btn {
+  transition-timing-function: var(--motion-spring);
+}
+
+.btn,
+.iconbtn,
+.nav__btn,
+.seg button,
+.switch button,
+.sw,
+.opt,
+.choice > span,
+.tile,
+.collapse-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn,
+.iconbtn {
+  transition-duration: .26s;
+}
+
+.btn:active:not(:disabled),
+.iconbtn:active,
+.nav__btn:active,
+.seg button:active,
+.switch button:active,
+.sw:active,
+.opt:active:not(:disabled),
+.collapse-btn:active {
+  transition-duration: .12s;
+}
+
+.btn.press,
+.opt.press {
+  animation: pressPop .32s var(--motion-spring);
+}
+
+.nav__btn {
+  transition-duration: .3s;
+}
+
+.nav__btn .ic,
+.iconbtn .ic,
+.sw i,
+.collapse-btn .ic {
+  transition-duration: .34s;
+  transition-timing-function: var(--motion-spring);
+}
+
+.nav__btn[aria-selected="true"] .ic {
+  animation: icPop .48s var(--motion-spring) both;
+}
+
+.seg button {
+  transition-duration: .3s;
+}
+
+.seg button[aria-pressed="true"] {
+  animation: segmentSettle .28s var(--motion-spring);
+}
+
+@keyframes segmentSettle {
+  0% { transform: scale(.97); }
+  70% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+.switch button {
+  transition-duration: .34s;
+}
+
+.switch button::after {
+  transition-duration: .38s;
+  transition-timing-function: var(--motion-spring);
+}
+
+.sw {
+  transition-duration: .26s;
+}
+
+.sw[aria-pressed="true"] i {
+  transition-duration: .34s;
+}
+
+.settings:not([hidden]) {
+  animation-duration: .34s;
+  animation-timing-function: var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a.btn,
+  .choice > span,
+  .btn,
+  .iconbtn,
+  .nav__btn,
+  .seg button,
+  .switch button,
+  .switch button::after,
+  .sw,
+  .sw i,
+  .opt,
+  .tile,
+  .collapse-btn,
+  .nav__btn .ic,
+  .iconbtn .ic,
+  .collapse-btn .ic {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
