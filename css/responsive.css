@@ -1,0 +1,130 @@
+/* ====================== RESPONSIF / MOBILE ====================== */
+@media (max-width: 1100px) {
+  .game { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+
+:root[data-device="mobile"] .app { padding-inline: max(12px, env(safe-area-inset-left, 0px)); padding-block: 10px 42px; gap: 14px; }
+
+@media (max-width: 920px) {
+  .home { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .game { grid-template-columns: minmax(0, 1fr); }
+  .appbar { position: sticky; top: 6px; padding: 8px 10px; border-radius: var(--r-lg); gap: 8px; flex-wrap: wrap; }
+  .brand__txt span { display: none; }
+  .nav { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .nav__btn { flex: 1; justify-content: center; padding: 8px 6px; font-size: var(--fs-200); }
+  .nav__btn span { display: none; }
+  .nav__btn .ic { width: 19px; height: 19px; }
+  .tools { margin-left: auto; }
+  .board { gap: 3px; padding: 6px; border-radius: var(--r-lg); }
+  .tile { padding: 6px 1px 2px; border-radius: 6px; gap: 0; }
+  .tile::before { height: 3px; }
+  .tile__name { display: none; }
+  .tile__ic .ic { width: 15px; height: 15px; }
+  .tile__tokens { min-height: 11px; gap: 1px; }
+  .tk { width: 12px; height: 12px; }
+  .stage { padding: 14px; border-radius: var(--r-md); }
+  .stage__actions .btn { flex: 1 1 100%; }
+  .hud { padding: 10px 12px; border-radius: var(--r-md); }
+  .hud__metrics { width: 100%; margin-left: 0; }
+  .metric { flex: 1; min-width: 0; padding: 5px 10px; }
+  .modal { padding: 17px; border-radius: var(--r-lg); max-height: 92svh; }
+  .modal__foot { flex-direction: column-reverse; }
+  .modal__foot .btn { width: 100%; }
+  .choices.cols3, .choices.cols2 { grid-template-columns: minmax(0, 1fr); }
+  .row2 { grid-template-columns: minmax(0, 1fr); }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .stat { padding: 10px; }
+  .settings { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 72svh; overflow: auto; }
+  .toasts { bottom: 14px; }
+  .opt { padding: 12px 13px; }
+  .opt:hover:not(:disabled) { transform: none; }
+  .turnbar__card { padding: 12px 18px; }
+}
+
+@media (max-width: 420px) {
+  .tile__tokens { min-height: 9px; }
+  .tk { width: 10px; height: 10px; }
+  .board { gap: 2px; padding: 4px; }
+}
+
+@media (hover: none) {
+  .tile:hover { transform: none; box-shadow: none; }
+  .btn:hover:not(:disabled) { transform: none; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .bgfx__doodle, .bgfx__float i { animation: none !important; }
+}
+
+@media print { .appbar, .bgfx, .tools, .stage__actions { display: none !important; } }
+
+/* ====================== TATA LETAK HP (satu layar) ====================== */
+:root[data-device="mobile"][data-playing="1"] .nav { display: none; }
+:root[data-device="mobile"][data-playing="1"] .app { gap: 10px; padding-block: 8px 24px; }
+:root[data-device="mobile"][data-playing="1"] #game { gap: 10px !important; }
+:root[data-device="mobile"][data-playing="1"] .appbar { padding: 7px 10px; }
+
+/* HUD: satu baris */
+:root[data-device="mobile"] .hud { flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+:root[data-device="mobile"] .hud__who { flex: 1 1 auto; min-width: 0; gap: 8px; }
+:root[data-device="mobile"] .hud__who .tk { width: 24px; height: 24px; }
+:root[data-device="mobile"] .hud__who b { font-size: var(--fs-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-device="mobile"] .hud__who span { font-size: 10px; }
+:root[data-device="mobile"] .hud__metrics { width: auto; margin-left: 0; flex: none; flex-wrap: nowrap; gap: 6px; }
+:root[data-device="mobile"] .metric { flex: none; min-width: 0; padding: 4px 9px; }
+:root[data-device="mobile"] .metric:nth-child(3) { display: none; }
+:root[data-device="mobile"] .metric b { font-size: var(--fs-500); }
+:root[data-device="mobile"] .hud__ctrl { display: none; }
+:root[data-device="mobile"] .hud__info { display: grid; flex: none; }
+
+/* Panggung dadu: di tengah papan, ringkas */
+:root[data-device="mobile"] .board .stage { padding: 8px 10px; gap: 4px; justify-content: space-between; align-items: stretch; box-shadow: none; }
+:root[data-device="mobile"] .stage__turn,
+:root[data-device="mobile"] .stage__info p { display: none; }
+:root[data-device="mobile"] .stage__info { align-items: center; text-align: center; gap: 3px; }
+:root[data-device="mobile"] .stage__info .tag { align-self: center; font-size: 10px; padding: 3px 8px; }
+:root[data-device="mobile"] .stage__info h3 { font-size: var(--fs-400); line-height: 1.2; }
+:root[data-device="mobile"] .stage__dice { gap: 4px; margin-top: 0; }
+:root[data-device="mobile"] .dice-wrap { width: 100%; max-width: 250px; }
+:root[data-device="mobile"] .dice-total { padding: 3px 12px; font-size: var(--fs-300); }
+:root[data-device="mobile"] .stage__actions { flex-direction: column; gap: 6px; }
+:root[data-device="mobile"] .stage__actions .btn { flex: none; width: 100%; min-height: 44px; }
+:root[data-device="mobile"] #btnStore { min-height: 38px; }
+:root[data-device="mobile"] .stage__hint { font-size: 11px; min-height: 1.1em; }
+
+/* Ringkasan pemain + catatan terakhir di bawah papan */
+:root[data-device="mobile"] .pstrip { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+:root[data-device="mobile"] .lastlog { display: block; }
+:root[data-device="mobile"] .board-col { gap: 8px; }
+
+/* Panel info: sheet dari bawah */
+:root[data-device="mobile"] .game { display: block; }
+:root[data-device="mobile"] .side-col {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+  max-height: 84svh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-bottom: 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--sh-3);
+  transform: translateY(105%); visibility: hidden;
+  transition: transform .34s cubic-bezier(.22, .8, .24, 1), visibility 0s linear .34s;
+}
+:root[data-device="mobile"] .side-col.is-open { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.22, .8, .24, 1), visibility 0s; }
+:root[data-device="mobile"] .sheet__head {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0 10px; background: var(--bg-raised);
+}
+:root[data-device="mobile"] .sheet__head b { font-family: var(--font-head); font-size: var(--fs-600); }
+:root[data-device="mobile"] .sheet__grip { position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line-strong); }
+:root[data-device="mobile"] .sheet__menu { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+:root[data-device="mobile"] .sheet__menu .btn { flex: 1 1 auto; white-space: nowrap; }
+:root[data-device="mobile"] .sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .5); }
+:root[data-device="mobile"] .sheet-backdrop[hidden] { display: none; }
+:root[data-device="mobile"] .side-col { gap: 12px; }
+:root.sheet-open { overflow: hidden; }
+/* Panel pengaturan di HP: backdrop-filter pada .appbar membuat panel "fixed" menempel ke bar, bukan ke layar. */
+:root[data-device="mobile"][data-theme] .appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-raised); }
+@media (max-width: 920px) {
+  .settings { z-index: 90; box-shadow: 0 -10px 40px rgba(0, 0, 0, .35); }
+  :root[data-theme] .appbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-raised); }
+}
