@@ -108,6 +108,15 @@ const Audio2 = {
       case 'wrong':   this.tone('sawtooth', 230, 140, t, 0.27, 0.07); break;
       case 'coin':    this.tone('square', 988, 988, t, 0.06, 0.045); this.tone('square', 1319, 1319, t + 0.06, 0.15, 0.04); break;
       case 'win':     [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, t + i * 0.13, 0.34, 0.11)); break;
+      case 'victory':
+        [523, 659, 784, 1047].forEach((f, i) => this.tone('triangle', f, f, t + i * 0.11, 0.3, 0.1));
+        [523, 659, 784, 1047].forEach(f => this.tone('sine', f, f, t + 0.5, 0.95, 0.06));
+        for (let i = 0; i < 6; i++) this.noise(t + 0.5 + i * 0.06, 0.05, 0.05, 3500 + Math.random() * 2500, 4);
+        break;
+      case 'confetti':
+        this.tone('sine', 280, 900, t, 0.22, 0.05);
+        for (let i = 0; i < 7; i++) this.noise(t + 0.05 + i * 0.05, 0.06, 0.08, 2200 + Math.random() * 2800, 4);
+        break;
       case 'blackout':
         this.tone('sawtooth', 180, 40, t, 0.75, 0.09);
         for (let i = 0; i < 5; i++) this.noise(t + 0.05 + i * 0.09, 0.09, 0.07, 500 + Math.random() * 900, 1.5);

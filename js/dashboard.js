@@ -3,17 +3,17 @@
 /* ===== Dashboard progres (tab Data) =====
    Dimuat setelah rules.js. Membungkus renderProgress() dari progress.js. */
 const DASH_ID = {
-  title: 'Ringkasan progres',
-  acc: 'Akurasi jawaban',
-  accSub: 'jawaban tepat',
+  title: 'Ringkasan progresmu',
+  acc: 'Jawaban benar',
+  accSub: 'jawaban benar',
   score: 'Skor terakhir',
   scoreSub: 'dari skor terbaik',
   time: 'Waktu bermain',
   total: 'Total',
-  avg: 'Rata-rata / game',
-  plays: 'Game selesai',
-  recent: 'Game terakhir',
-  empty: 'Belum ada permainan. Mainkan satu game, lalu lihat progresmu di sini.',
+  avg: 'Rata-rata per permainan',
+  plays: 'Jumlah permainan',
+  recent: 'Permainan terakhir',
+  empty: 'Belum ada permainan. Selesaikan satu permainan, lalu lihat progresmu di sini.',
   win: 'Menang',
   done: 'Selesai'
 };
@@ -44,7 +44,7 @@ function dashHtml() {
 
   let h = '<h3>' + DASH_T.title + '</h3><div class="dash__rings">' +
     dashRing('dring--a', acc, acc + '%', DASH_T.acc, (t.correct || 0) + '/' + (t.answered || 0) + ' ' + DASH_T.accSub) +
-    dashRing('dring--b', scorePct, last, DASH_T.score, best ? scorePct + '% ' + DASH_T.scoreSub + ' (' + best + ')' : '—') +
+    dashRing('dring--b', scorePct, last, DASH_T.score, best ? scorePct + '% ' + DASH_T.scoreSub + ' (' + best + ')' : '-') +
     '</div>' +
     '<div class="dash__stats">' +
     '<div class="dstat"><span>' + DASH_T.total + '</span><b class="num">' + fmtTime(t.totalMs || 0) + '</b></div>' +
@@ -67,7 +67,7 @@ function dashHtml() {
 }
 
 function renderDashboard() {
-  const art = document.querySelector('#view-data .card');
+  const art = document.querySelector('#view-data .card:not(.resume-card)');
   if (!art) return;
   let box = document.getElementById('dash');
   if (!box) {

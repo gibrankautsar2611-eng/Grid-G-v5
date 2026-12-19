@@ -94,14 +94,14 @@ function rollDice() {
   const d1 = r6(), d2 = r6();
   const total = $('#diceTotal');
   const hint = $('#stageHint');
-  if (hint) hint.textContent = t('Dadu berputar…');
+  if (hint) hint.textContent = t('Dadu sedang dilempar…');
   if (total) { total.classList.remove('show'); total.textContent = ''; }
   Audio2.play('dice');
   const dur = Dice3D.roll(d1, d2);
   later(() => {
     Dice3D.finish();
-    if (hint) hint.textContent = t('{name} mendapat {sum} ({a} + {b})', { name: p.name, sum: d1 + d2, a: d1, b: d2 });
-    if (total) { total.textContent = t('Total {n}', { n: d1 + d2 }); total.classList.add('show'); }
+    if (hint) hint.textContent = t('{name} dapat angka {sum} ({a} + {b})', { name: p.name, sum: d1 + d2, a: d1, b: d2 });
+    if (total) { total.textContent = t('Jumlah {n}', { n: d1 + d2 }); total.classList.add('show'); }
     movePlayer(p, d1 + d2);
   }, rm() ? 240 : dur + 120);
 }
@@ -146,10 +146,10 @@ function handleSpace(p, sp) {
       playBlackout('jail', () => finishTurn());
       break;
     case 'goto_jail':
-      log(p.name + ' terkena kabel putus dan dikirim ke Zona Blackout.', 'bad');
+      log(p.name + ' terkena kabel putus dan terjebak di petak Kabel Putus.', 'bad');
       playBlackout('cut', () => {
-        p.pos = 9; p.inJail = true;
-        renderTokens(null, p.id); setStage(boardSpaces[9]); renderPlayers();
+        p.inJail = true;   // bidak TETAP di petak Kabel Putus (tidak dipindah ke Zona Blackout)
+        renderTokens(null, p.id); setStage(boardSpaces[p.pos]); renderPlayers();
         later(finishTurn, rm() ? 100 : 650);
       });
       break;

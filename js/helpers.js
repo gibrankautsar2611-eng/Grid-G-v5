@@ -69,7 +69,7 @@ function ic(name, cls) { return '<svg class="ic ' + (cls || '') + '" viewBox="0 
 const TOKEN_SHAPES = {
   pion: {
     name: 'Pion Klasik',
-    desc: 'Bidak ludo standar',
+    desc: 'Bidak ludo biasa',
     svg: '<svg viewBox="0 0 32 32" aria-hidden="true">' +
       '<ellipse cx="16" cy="28.4" rx="9.6" ry="2.6" class="tk-dark"/>' +
       '<path class="tk-fill" d="M16 3.2a5.2 5.2 0 0 1 3.5 9c2.4 2 3.9 5.4 4.3 9.4H8.2c.4-4 1.9-7.4 4.3-9.4a5.2 5.2 0 0 1 3.5-9z"/>' +
@@ -79,7 +79,7 @@ const TOKEN_SHAPES = {
   },
   perisai: {
     name: 'Perisai Siaga',
-    desc: 'Lambang penjaga jaringan',
+    desc: 'Lambang penjaga listrik',
     svg: '<svg viewBox="0 0 32 32" aria-hidden="true">' +
       '<ellipse cx="16" cy="28.6" rx="8.6" ry="2.2" class="tk-dark"/>' +
       '<path class="tk-fill" d="M16 2.6 4.8 7v9.4c0 5.8 4.5 10.3 11.2 12.4 6.7-2.1 11.2-6.6 11.2-12.4V7z"/>' +
@@ -88,7 +88,7 @@ const TOKEN_SHAPES = {
   },
   kubah: {
     name: 'Kubah Gardu',
-    desc: 'Bidak bulat bertudung',
+    desc: 'Bidak bulat beratap kubah',
     svg: '<svg viewBox="0 0 32 32" aria-hidden="true">' +
       '<ellipse cx="16" cy="28.4" rx="10" ry="2.6" class="tk-dark"/>' +
       '<rect class="tk-fill" x="5.4" y="22" width="21.2" height="4.8" rx="2.4"/>' +

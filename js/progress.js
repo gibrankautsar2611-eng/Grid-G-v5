@@ -22,7 +22,7 @@ function endGame() {
   const w = ranked[0];
   log('Permainan selesai dalam ' + fmtTime(ms) + '. Pemenang: ' + w.name + ' (Skor Siaga ' + w.score + ').', 'ok');
   refresh();
-  Audio2.play('win');
+  if (typeof Victory !== 'undefined') Victory.play(w); else Audio2.play('win');
   recordProgress(ms, ranked);
   Store.del(KEY.save);
   const link = (u, label) => u ? '<a class="btn" href="' + esc(u) + '" target="_blank" rel="noopener">' + label + '</a>' : '';
@@ -32,13 +32,11 @@ function endGame() {
     '<div class="standings">' + ranked.map((p, i) =>
       '<div class="stand' + (i === 0 ? ' is-first' : '') + '"><span class="rk">' + (i + 1) + '</span>' +
       '<div class="stand__id"><b>' + esc(p.name) + '</b><small>' + esc(p.profile.name) + ' · ' + t('{n} aset', { n: p.assets.length }) + ' · ' + p.kl + ' KL' +
-      (p.ai ? '' : ' · ' + t('{c}/{a} jawaban tepat', { c: p.correct, a: p.answered })) + '</small></div>' +
+      (p.ai ? '' : ' · ' + t('{c}/{a} jawaban benar', { c: p.correct, a: p.answered })) + '</small></div>' +
       '<span class="sc num">' + p.score + '</span></div>'
     ).join('') + '</div>' +
-    '<div><p class="hint" style="margin-bottom:6px">' + t('Rekap untuk peneliti. Salin lalu tempel ke lembar data (satu baris per pemain).') + '</p>' +
-    '<textarea class="recap" id="recap" readonly>' + esc(recapText()) + '</textarea></div>' +
-    (CONFIG.POSTTEST_URL || CONFIG.ANGKET_URL ? '<div style="display:flex;gap:9px;flex-wrap:wrap">' + link(CONFIG.POSTTEST_URL, t('Buka post-test')) + link(CONFIG.ANGKET_URL, t('Buka angket')) + '</div>' : '') +
-    '<div class="modal__foot"><button type="button" class="btn" data-act="copy">' + t('Salin rekap') + '</button>' +
+    (CONFIG.POSTTEST_URL || CONFIG.ANGKET_URL ? '<div style="display:flex;gap:9px;flex-wrap:wrap">' + link(CONFIG.POSTTEST_URL, t('Buka post-test')) + link(CONFIG.ANGKET_URL, t('Isi angket')) + '</div>' : '') +
+    '<div class="modal__foot">' +
     '<button type="button" class="btn" data-act="home">' + t('Beranda') + '</button>' +
     '<button type="button" class="btn btn--primary" data-act="again" data-focus>' + t('Main lagi') + '</button></div>',
     { label: 'Hasil permainan' }
@@ -63,7 +61,7 @@ function recordProgress(ms, ranked) {
   t.correct = (t.correct || 0) + me.correct;
   t.answered = (t.answered || 0) + me.answered;
   saveProgress();
-  toast(tr('Hasil tersimpan di perangkat ini'), 'ok', 'save');
+  toast(tr('Hasil permainan disimpan di perangkat ini'), 'ok', 'save');
 }
 
 /* ===================== Autosave & resume ===================== */
@@ -101,7 +99,7 @@ function resumeGame(snap) {
     players: (snap.players || []).map(p => Object.assign({}, p, { profile: familyProfiles[p.profileKey] || familyProfiles.p1 }))
   });
   S.deck = (snap.deck || []).map(cardById).filter(Boolean);
-  if (!S.players.length) { toast(t('Data simpanan rusak, memulai baru'), 'bad'); return false; }
+  if (!S.players.length) { toast(t('Data simpanan rusak. Permainan dimulai dari awal.'), 'bad'); return false; }
   if (!S.deck.length) S.deck = buildDeck();
   enterGame();
   log('Permainan dilanjutkan.', 'ok');
@@ -116,8 +114,8 @@ function checkResume() {
   if (!snap || !snap.players || !snap.players.length) { box.hidden = true; return; }
   box.hidden = false;
   const d = new Date(snap.at || Date.now());
-  $('#resumeInfo').textContent = MODE_LABEL[snap.mode] + ' · ' + t('blackout {bo} jam', { bo: snap.bo }) + ' · ' +
-    t('{time} berjalan', { time: fmtTime(snap.elapsed || 0) }) + ' · ' + t('disimpan {date}', { date: d.toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID') });
+  $('#resumeInfo').textContent = MODE_LABEL[snap.mode] + ' · ' + t('listrik padam {bo} jam', { bo: snap.bo }) + ' · ' +
+    t('sudah {time}', { time: fmtTime(snap.elapsed || 0) }) + ' · ' + t('disimpan {date}', { date: d.toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID') });
 }
 
 /* ===================== Tab Data ===================== */
@@ -127,13 +125,13 @@ function renderProgress() {
     const t = Progress.totals;
     const acc = t.answered ? Math.round((t.correct / t.answered) * 100) : 0;
     kv.innerHTML =
-      '<div><dt>' + tr('Pemain') + '</dt><dd>' + esc((Profile && Profile.name) || '—') + '</dd></div>' +
-      '<div><dt>' + tr('Umur') + '</dt><dd>' + esc((Profile && Profile.age) || '—') + '</dd></div>' +
-      '<div><dt>' + tr('Permainan selesai') + '</dt><dd class="num">' + (t.plays || 0) + '</dd></div>' +
+      '<div><dt>' + tr('Pemain') + '</dt><dd>' + esc((Profile && Profile.name) || '-') + '</dd></div>' +
+      '<div><dt>' + tr('Umur') + '</dt><dd>' + esc((Profile && Profile.age) || '-') + '</dd></div>' +
+      '<div><dt>' + tr('Jumlah permainan') + '</dt><dd class="num">' + (t.plays || 0) + '</dd></div>' +
       '<div><dt>' + tr('Skor terbaik') + '</dt><dd class="num">' + (t.bestScore || 0) + '</dd></div>' +
-      '<div><dt>' + tr('Total waktu main') + '</dt><dd class="num">' + fmtTime(t.totalMs || 0) + '</dd></div>' +
-      '<div><dt>' + tr('Ketepatan jawaban') + '</dt><dd class="num">' + acc + '%</dd></div>' +
-      '<div><dt>' + tr('Penyimpanan') + '</dt><dd style="font-size:var(--fs-400)">' + tr(Store.ok ? 'localStorage aktif' : 'memori sementara') + '</dd></div>' +
+      '<div><dt>' + tr('Total waktu bermain') + '</dt><dd class="num">' + fmtTime(t.totalMs || 0) + '</dd></div>' +
+      '<div><dt>' + tr('Jawaban benar') + '</dt><dd class="num">' + acc + '%</dd></div>' +
+      '<div><dt>' + tr('Penyimpanan') + '</dt><dd style="font-size:var(--fs-400)">' + tr(Store.ok ? 'Aktif (localStorage)' : 'Sementara (hilang saat ditutup)') + '</dd></div>' +
       '<div><dt>Cookie</dt><dd style="font-size:var(--fs-400)">' + tr(getCookie('gg_uid') ? 'tersimpan' : 'tidak aktif') + '</dd></div>';
   }
   const tb = $('#historyTable');
@@ -154,7 +152,7 @@ function exportBackup() {
   a.download = 'grid-guardian-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  toast(t('Cadangan diunduh'), 'ok', 'download');
+  toast(t('Cadangan sudah diunduh'), 'ok', 'download');
 }
 function importBackup(file) {
   const fr = new FileReader();
@@ -167,10 +165,10 @@ function importBackup(file) {
       if (d.progress) { Progress = d.progress; saveProgress(); }
       if (d.save) Store.set(KEY.save, d.save);
       fillProfileForm(); renderProgress(); checkResume();
-      toast(t('Cadangan dipulihkan'), 'ok', 'upload');
-    } catch (e) { toast(t('Berkas cadangan tidak dikenali'), 'bad'); }
+      toast(t('Cadangan berhasil dimuat'), 'ok', 'upload');
+    } catch (e) { toast(t('File cadangan tidak dikenali'), 'bad'); }
   };
-  fr.onerror = () => toast(t('Gagal membaca berkas'), 'bad');
+  fr.onerror = () => toast(t('File tidak bisa dibaca'), 'bad');
   fr.readAsText(file);
 }
 

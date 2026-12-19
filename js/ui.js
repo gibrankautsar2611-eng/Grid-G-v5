@@ -29,9 +29,9 @@ function applySettings() {
   $$('#segBg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === Settings.bg ? 'true' : 'false'));
   $$('#swatches .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.accent === Settings.accent ? 'true' : 'false'));
   const a = ACCENTS.filter(x => x.id === Settings.accent)[0];
-  const an = $('#accentName'); if (an && a) an.textContent = t('Aksen aktif: {name}', { name: tr(a.name) });
+  const an = $('#accentName'); if (an && a) an.textContent = t('Warna dipilih: {name}', { name: tr(a.name) });
   const bt = $('#btnTheme');
-  if (bt) { bt.innerHTML = ic(Settings.theme === 'dark' ? 'moon' : 'sun'); bt.setAttribute('aria-label', t(Settings.theme === 'dark' ? 'Tema gelap aktif, ganti ke terang' : 'Tema terang aktif, ganti ke gelap')); }
+  if (bt) { bt.innerHTML = ic(Settings.theme === 'dark' ? 'moon' : 'sun'); bt.setAttribute('aria-label', t(Settings.theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap')); }
   const bs = $('#btnSfx');
   if (bs) { bs.innerHTML = ic(Settings.sfx ? 'vol' : 'mute'); bs.setAttribute('aria-pressed', Settings.sfx ? 'true' : 'false'); bs.classList.toggle('on', Settings.sfx); }
   const sw1 = $('#swSfx'), sw2 = $('#swBgm');
@@ -80,7 +80,7 @@ function showView(v) {
     if (k === v) { el.classList.remove('view'); void el.offsetWidth; el.classList.add('view'); }
   });
   $$('#nav .nav__btn').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v ? 'true' : 'false'));
-  if (v === 'data') renderProgress();
+  if (v === 'data') { renderProgress(); if (typeof checkResume === 'function') checkResume(); }
   closeSheet(); syncPlaying();
   window.scrollTo({ top: 0, behavior: rm() ? 'auto' : 'smooth' });
 }
@@ -133,11 +133,11 @@ function closeSheet() {
 /* ===================== Loading screen ===================== */
 const LOADER_TIPS = [
   'Senter dan lampu darurat lebih aman daripada lilin saat listrik padam.',
-  'Jauhi kabel yang putus dan segera laporkan ke PLN 123.',
-  'Simpan air minum bersih untuk kebutuhan tiga hari.',
-  'Nyalakan peralatan listrik bertahap setelah listrik kembali menyala.',
-  'Genset hanya boleh dinyalakan di ruang terbuka, jangan di dalam rumah.',
-  'Radio bertenaga baterai tetap memberi informasi resmi saat sinyal mati.'
+  'Jauhi kabel putus dan segera lapor ke PLN 123.',
+  'Simpan air minum bersih yang cukup untuk tiga hari.',
+  'Setelah listrik menyala lagi, nyalakan alat listrik satu per satu.',
+  'Nyalakan genset hanya di luar ruangan, jangan di dalam rumah.',
+  'Dengan radio baterai, kamu tetap bisa mendengar kabar resmi walau sinyal HP hilang.'
 ];
 function loaderMarkup(style) {
   if (style === 'grid') {
@@ -160,7 +160,7 @@ function runLoader(done) {
   el.className = 'loader';
   el.setAttribute('role', 'status');
   el.innerHTML = '<div class="loader__in">' + loaderMarkup(LOADER_STYLE) +
-    '<div><div class="loader__title">' + t('Menyiapkan jaringan…') + '</div>' +
+    '<div><div class="loader__title">' + t('Menyiapkan permainan…') + '</div>' +
     '<p class="loader__tip">' + esc(tip) + '</p></div>' +
     '<div class="loader__pct" id="ldPct">0%</div></div>';
   host.appendChild(el);

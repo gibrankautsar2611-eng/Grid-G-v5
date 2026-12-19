@@ -44,10 +44,10 @@ const ART = {
       if (ART.blackout) inner.insertAdjacentHTML('afterbegin', '<div class="blackout__art">' + img('blackout') + '</div>');
       const title = inner.querySelector('b'), span = inner.querySelector('span');
       if (!title || !span || typeof RULES === 'undefined') return;
-      const tail = RULES.TRAP_MAX_TURNS > 0 ? t(' (maksimal {max} giliran)', { max: RULES.TRAP_MAX_TURNS }) : '';
+      const tail = RULES.TRAP_MAX_TURNS > 0 ? t(' (paling lama {max} giliran)', { max: RULES.TRAP_MAX_TURNS }) : '';
       span.textContent = n.dataset.kind === 'cut'
-        ? t('Bidak dipindahkan ke Zona Blackout. Lempar angka {need} untuk keluar. Jauhi kabel putus dan laporkan ke PLN 123.', { need: RULES.TRAP_NEEDED })
-        : t('Listrik padam total. Lempar angka {need} pada salah satu dadu untuk keluar{tail}.', { need: RULES.TRAP_NEEDED, tail: tail });
+        ? t('Bidakmu terjebak di petak Kabel Putus. Kamu perlu jumlah dadu {need} atau lebih untuk keluar. Jangan dekati kabel putus, lalu lapor ke PLN 123.', { need: RULES.TRAP_NEEDED })
+        : t('Listrik padam total. Kamu bisa keluar kalau jumlah kedua dadu {need} atau lebih{tail}.', { need: RULES.TRAP_NEEDED, tail: tail });
     }))).observe(fx, { childList: true });
   }
 })();

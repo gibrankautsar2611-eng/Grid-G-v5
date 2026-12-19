@@ -1,0 +1,193 @@
+/* ============================================================================
+   FX — piala 3D + konfeti, efek terjebak (pinggir layar merah berdenyut),
+   dan tata letak pilihan beranda (Mode + Skenario blackout) dengan sorotan bergeser.
+   Dimuat PALING AKHIR. Pasangan file: js/fx.js
+   ========================================================================== */
+
+/* ---------------- Beranda: pilihan Mode & Skenario blackout ---------------- */
+.choices.seg-pick {
+  position: relative; isolation: isolate;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px; padding: 6px;
+  border-radius: calc(var(--r-sm) + 6px);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  border: 1px solid var(--line);
+}
+.seg-pick .choice { z-index: 1; }
+.seg-pick .choice > span {
+  height: 100%; justify-content: center; text-align: center; align-items: center;
+  padding: 11px 8px; gap: 3px;
+  background: transparent; border-color: transparent;
+}
+.seg-pick .choice > span small { font-size: 12px; line-height: 1.3; }
+.seg-pick .choice:hover > span { border-color: transparent; background: rgb(255 255 255 / .04); }
+.seg-pick .choice input:checked + span {
+  background: transparent; border-color: transparent; box-shadow: none;
+  color: var(--accent-text, var(--text));
+}
+.seg-pick .choice input:checked + span small { color: var(--text-dim); }
+.seg-pick--bo .choice > span { font-family: var(--font-head); font-size: var(--fs-500, 1.05rem); font-weight: 800; }
+.seg-pick--bo .choice > span small { font-family: var(--font-body, inherit); font-weight: 500; }
+
+/* sorotan yang bergeser di belakang pilihan aktif */
+.seg-pick__thumb {
+  position: absolute; z-index: 0; left: 0; top: 0;
+  width: var(--w, 0); height: var(--h, 0);
+  transform: translate(var(--x, 0), var(--y, 0));
+  border-radius: var(--r-sm);
+  background: rgb(var(--accent-rgb) / .14);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .3), 0 8px 20px rgb(var(--accent-rgb) / .18);
+  transition: transform .55s var(--spring-soft), width .55s var(--spring-soft), height .55s var(--spring-soft);
+  pointer-events: none; will-change: transform;
+}
+.seg-pick__thumb.no-anim { transition: none; }
+.seg-pick__thumb.is-squish { animation: thumbSquish .5s var(--curve-out); }
+@keyframes thumbSquish {
+  0%   { scale: 1 1; }
+  30%  { scale: 1.06 .92; }
+  60%  { scale: .98 1.03; }
+  100% { scale: 1 1; }
+}
+
+/* bidak: ikon tidak menimpa nama di layar sempit */
+.tokens-pick .tk-preview { min-height: 26px; align-items: flex-end; }
+.tokens-pick .tk-preview svg { flex: none; }
+@media (max-width: 560px) {
+  .tokens-pick { gap: 6px; }
+  .tokens-pick .choice > span { padding: 11px 4px; gap: 5px; font-size: 13px; }
+  .tokens-pick .choice > span small { font-size: 11px; }
+  .tokens-pick .tk-preview { gap: 1px; min-height: 22px; }
+  .tokens-pick .tk-preview svg { width: 21px; height: 21px; }
+}
+@media (max-width: 560px) {
+  .choices.seg-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+  .seg-pick .choice > span { padding: 9px 4px; font-size: 13px; }
+  .seg-pick .choice > span small { font-size: 10.5px; }
+  .seg-pick--bo .choice > span { font-size: 15px; }
+}
+
+/* ---------------- Efek terjebak: pinggir layar merah berdenyut ---------------- */
+.fx-trap { position: fixed; inset: 0; z-index: 64; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+.fx-trap.is-on { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+.fx-trap__edge {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 52%, rgba(200, 20, 20, .42) 80%, rgba(120, 0, 0, .78) 100%);
+  box-shadow: inset 0 0 90px 18px rgba(255, 30, 30, .55);
+  animation: trapPulse 1.25s cubic-bezier(.45, 0, .2, 1) infinite;
+}
+.fx-trap.is-on .fx-trap__edge { animation: trapHit .6s ease-out, trapPulse 1.25s cubic-bezier(.45, 0, .2, 1) .6s infinite; }
+@keyframes trapPulse {
+  0%, 100% { opacity: .55; }
+  14%      { opacity: 1; }      /* detak 1 */
+  26%      { opacity: .7; }
+  38%      { opacity: .95; }    /* detak 2 */
+}
+@keyframes trapHit { 0% { opacity: 0; transform: scale(1.15); } 35% { opacity: 1; } 100% { opacity: .9; transform: none; } }
+
+.fx-trap__label {
+  position: absolute; left: 50%; top: 18%; transform: translate(-50%, -12px); opacity: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 10px 20px; border-radius: 14px;
+  background: rgba(40, 0, 0, .72); border: 1px solid rgba(255, 80, 80, .55);
+  box-shadow: 0 10px 30px rgba(120, 0, 0, .45);
+  color: #fff;
+}
+.fx-trap__label b { font-family: var(--font-head); font-size: 26px; letter-spacing: .18em; color: #FF5A50; text-shadow: 0 0 18px rgba(255, 40, 40, .8); }
+.fx-trap__label span { font-size: 13px; font-weight: 600; opacity: .9; }
+.fx-trap.is-on .fx-trap__label { animation: trapLabel 2.6s var(--curve-out) both; }
+@keyframes trapLabel {
+  0%   { opacity: 0; transform: translate(-50%, -14px) scale(.9); }
+  10%  { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  16%, 20%, 24% { transform: translate(calc(-50% - 4px), 0); }
+  18%, 22%      { transform: translate(calc(-50% + 4px), 0); }
+  26%  { transform: translate(-50%, 0) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+/* papan sedikit bergetar saat efek mulai */
+.is-trapfx #stage { animation: trapShake .5s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes trapShake {
+  10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); }
+}
+@media (max-width: 560px) {
+  .fx-trap__edge { box-shadow: inset 0 0 50px 10px rgba(255, 30, 30, .5); }
+  .fx-trap__label { top: 12%; width: max-content; max-width: 88vw; }
+  .fx-trap__label b { font-size: 20px; }
+}
+
+/* ---------------- Kemenangan: piala 3D ---------------- */
+.fx-confetti { position: fixed; inset: 0; z-index: 99; pointer-events: none; width: 100vw; height: 100vh; }
+.fx-win {
+  position: fixed; inset: 0; z-index: 98; display: grid; place-items: center; align-content: center; gap: 10px;
+  background: radial-gradient(circle at 50% 45%, rgba(0, 24, 64, .55), rgba(0, 8, 24, .82));
+  cursor: pointer; animation: fxFadeIn .35s ease both;
+}
+.fx-win.is-out { animation: fxFadeOut .55s ease forwards; }
+@keyframes fxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fxFadeOut { to { opacity: 0; visibility: hidden; } }
+.fx-win__glow {
+  position: absolute; left: 50%; top: 45%; width: 420px; height: 420px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 220, 95, .5), transparent 62%); filter: blur(6px);
+  animation: glowPulse 2s ease-in-out infinite;
+}
+.fx-win__rays {
+  position: absolute; left: 50%; top: 45%; width: 760px; height: 760px; margin: -380px 0 0 -380px;
+  background: repeating-conic-gradient(rgba(255, 220, 95, .16) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%);
+  animation: raysSpin 16s linear infinite;
+}
+@keyframes glowPulse { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes raysSpin { to { transform: rotate(360deg); } }
+
+.fx-win__stage { position: relative; perspective: 900px; display: grid; place-items: center; }
+.fx-trophy { width: 170px; height: 198px; transform-style: preserve-3d; animation: trophyIn .9s cubic-bezier(.34, 1.56, .64, 1) both; }
+.fx-trophy__spin { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: trophySpin 3.6s cubic-bezier(.45, .05, .55, .95) .4s infinite; }
+.fx-trophy__layer { position: absolute; inset: 0; backface-visibility: visible; }
+.fx-trophy__layer svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 14px rgba(255, 210, 60, .45)); }
+.fx-trophy__layer.is-side svg { filter: brightness(.62) saturate(1.1); }
+.fx-trophy__shadow { width: 120px; height: 16px; margin-top: 8px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .55), transparent 70%); animation: shadowIn .9s ease both; }
+@keyframes trophyIn {
+  0%   { transform: translateY(160px) scale(.3) rotateX(40deg); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes trophySpin {
+  0%   { transform: rotateY(-25deg) translateY(0); }
+  50%  { transform: rotateY(25deg) translateY(-10px); }
+  100% { transform: rotateY(-25deg) translateY(0); }
+}
+@keyframes shadowIn { from { opacity: 0; transform: scale(.4); } }
+
+.fx-win__text { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: #FFFDF0; animation: textIn .7s cubic-bezier(.34, 1.56, .64, 1) .35s both; }
+.fx-win__text b { font-family: var(--font-head); font-size: clamp(30px, 6vw, 46px); line-height: 1.05; color: #FFDC5F; text-shadow: 0 3px 0 #7A5A00, 0 8px 24px rgba(0, 0, 0, .45); }
+.fx-win__text span { font-size: clamp(16px, 3.4vw, 20px); font-weight: 700; }
+.fx-win__text small { margin-top: 8px; font-size: 12px; opacity: .65; }
+@keyframes textIn { from { opacity: 0; transform: translateY(18px) scale(.9); } }
+
+@media (max-width: 560px) {
+  .fx-trophy { width: 128px; height: 149px; }
+  .fx-win__glow { width: 300px; height: 300px; }
+  .fx-win__rays { width: 520px; height: 520px; margin: -260px 0 0 -260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-trap__edge, .fx-trap.is-on .fx-trap__edge { animation: none; opacity: .85; }
+  .fx-trap.is-on .fx-trap__label { animation: none; opacity: 1; transform: translate(-50%, 0); }
+  .is-trapfx #stage { animation: none; }
+  .fx-trophy, .fx-trophy__spin, .fx-win__rays, .fx-win__glow, .fx-win__text { animation: none; }
+  .seg-pick__thumb, .seg-pick__thumb.is-squish { transition: none; animation: none; }
+}
+
+/* ---------------- Mode & Skenario versi ringkas: satu baris, tanpa keterangan kecil ---------------- */
+.choices.seg-pick--compact { gap: 4px; padding: 4px; border-radius: 14px; }
+.seg-pick--compact .choice > span { padding: 9px 6px; min-height: 42px; font-size: 14px; line-height: 1.2; }
+.seg-pick--compact .choice > span small { display: none; }
+.seg-pick--compact .seg-pick__thumb { border-radius: 10px; }
+.seg-pick--bo.seg-pick--compact .choice > span { font-size: 15px; }
+#setupForm .field + .field { margin-top: 0; }
+@media (max-width: 560px) {
+  .seg-pick--compact .choice > span { padding: 8px 4px; min-height: 40px; font-size: 13px; }
+}

@@ -46,7 +46,7 @@ function init() {
       setStage(boardSpaces[cur().pos]);
       renderPlayers(); renderControls();
       const hint = $('#stageHint');
-      if (hint && !S.busy && !S.moving && !S.over && !cur().ai) hint.textContent = t('Lempar dadu untuk melanjutkan.');
+      if (hint && !S.busy && !S.moving && !S.over && !cur().ai) hint.textContent = t('Tekan Lempar dadu untuk jalan.');
     }
     if (typeof renderProgress === 'function') renderProgress();
     syncExtraPlayers();
@@ -87,7 +87,7 @@ function init() {
   });
   function swatchHTML() {
     return ACCENTS.map(a =>
-      '<button type="button" class="sw" data-accent="' + a.id + '" style="--c:' + a.c + '" aria-pressed="false" title="' + esc(tr(a.name)) + '" aria-label="' + esc(tr('Aksen {name}', { name: tr(a.name) })) + '"><i></i></button>'
+      '<button type="button" class="sw" data-accent="' + a.id + '" style="--c:' + a.c + '" aria-pressed="false" title="' + esc(tr(a.name)) + '" aria-label="' + esc(tr('Warna {name}', { name: tr(a.name) })) + '"><i></i></button>'
     ).join('');
   }
   $('#swatches').innerHTML = swatchHTML();
@@ -120,8 +120,8 @@ function init() {
     $('#fName').setAttribute('aria-invalid', 'false');
     $('#fAge').setAttribute('aria-invalid', 'false');
     if (name.length < 2) { $('#fName').setAttribute('aria-invalid', 'true'); $('#fName').focus(); return bad(t('Nama pemain minimal 2 huruf.')); }
-    if (!ageRaw || isNaN(age) || age < 5 || age > 99) { $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return bad(t('Umur harus angka 5–99 tahun.')); }
-    hint.textContent = t('Nama dan umur wajib diisi. Umur 5–99 tahun.');
+    if (!ageRaw || isNaN(age) || age < 5 || age > 99) { $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return bad(t('Umur harus berupa angka 5 sampai 99.')); }
+    hint.textContent = t('Isi nama dan umur dulu. Umur 5 sampai 99 tahun.');
     hint.className = 'hint';
 
     const shape = (($('input[name="token"]:checked') || {}).value) || 'pion';
@@ -145,18 +145,19 @@ function init() {
     const snap = Store.get(KEY.save, null);
     if (!snap) { checkResume(); return; }
     Audio2.init(); Audio2.play('click');
+    showView('play');   // tombol Lanjutkan sekarang ada di tab Data
     runLoader(() => { if (!resumeGame(snap)) { Store.del(KEY.save); goHome(); } });
   });
   $('#btnDiscard').addEventListener('click', () => {
-    Store.del(KEY.save); checkResume(); toast(t('Simpanan dihapus'), 'ok', 'trash');
+    Store.del(KEY.save); checkResume(); toast(t('Permainan tersimpan sudah dihapus'), 'ok', 'trash');
   });
 
   /* --- HUD --- */
-  $('#btnSaveNow').addEventListener('click', () => { autosave(); toast(t('Permainan tersimpan'), 'ok', 'save'); });
+  $('#btnSaveNow').addEventListener('click', () => { autosave(); toast(t('Permainan sudah disimpan'), 'ok', 'save'); });
   $('#btnQuit').addEventListener('click', () => {
     autosave();
     goHome();
-    toast(t('Permainan disimpan, bisa dilanjutkan nanti'), 'ok', 'save');
+    toast(t('Permainan disimpan. Kamu bisa melanjutkannya nanti.'), 'ok', 'save');
   });
 
   /* --- panel info (HP) --- */
@@ -210,7 +211,7 @@ function init() {
     } else if (a === 'copy') {
       const ta = $('#recap'); if (!ta) return;
       const fallback = () => { ta.focus(); ta.select(); b.textContent = t('Tekan Ctrl+C'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => { b.textContent = t('Tersalin'); toast(t('Rekap tersalin'), 'ok'); }, fallback);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => { b.textContent = t('Sudah disalin'); toast(t('Rekap sudah disalin'), 'ok'); }, fallback);
       else fallback();
     }
   });
@@ -224,7 +225,7 @@ function init() {
   });
   $('#btnWipe').addEventListener('click', () => {
     showModal('<div class="modal__head"><span class="eyebrow">' + ic('alert') + t('Konfirmasi') + '</span></div>' +
-      '<h2>' + t('Hapus semua data?') + '</h2><p class="hint">' + t('Profil, pengaturan, riwayat skor, dan permainan tersimpan akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.') + '</p>' +
+      '<h2>' + t('Hapus semua data?') + '</h2><p class="hint">' + t('Profil, pengaturan, riwayat skor, dan permainan tersimpan akan dihapus dari perangkat ini. Data yang sudah dihapus tidak bisa dikembalikan.') + '</p>' +
       '<div class="modal__foot"><button type="button" class="btn" data-act="close" data-focus>' + t('Batal') + '</button>' +
       '<button type="button" class="btn btn--danger" id="wipeYes">' + t('Ya, hapus') + '</button></div>', { label: 'Konfirmasi hapus data' });
     $('#wipeYes').addEventListener('click', () => {
@@ -237,7 +238,7 @@ function init() {
       $('#fName').value = ''; $('#fAge').value = ''; $('#fAge').value = '';
       buildTokenPick(); renderProgress(); checkResume();
       hideModal();
-      toast(t('Semua data dihapus'), 'ok', 'trash');
+      toast(t('Semua data sudah dihapus'), 'ok', 'trash');
     });
   });
 

@@ -8,7 +8,7 @@ function buildBoard() {
     const p = gridPos(s.id), t = TYPE[s.type];
     html += '<button class="tile' + (CORNERS.indexOf(s.id) >= 0 ? ' is-corner' : '') + '" type="button" id="tile' + s.id +
       '" data-tile="' + s.id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + ';--tc:' + t.c + '"' +
-      ' title="' + esc(s.name + ' — ' + t.label) + '" aria-label="' + esc(s.name + ', ' + t.label) + '">' +
+      ' title="' + esc(s.name + ': ' + t.label) + '" aria-label="' + esc(s.name + ', ' + t.label) + '">' +
       '<span class="tile__ic">' + ic(spaceIcon(s)) + '</span>' +
       '<span class="tile__name">' + esc(s.short) + '</span>' +
       '<span class="tile__tokens"></span></button>';
@@ -23,7 +23,7 @@ function buildLegend() {
   const el = $('#legend'); if (!el) return;
   el.innerHTML = Object.keys(TYPE).map(k => {
     const t = TYPE[k];
-    return '<li style="--tc:' + t.c + '"><i></i><span><b>' + esc(t.label) + '</b> — ' + esc(t.about) + '</span></li>';
+    return '<li style="--tc:' + t.c + '"><i></i><span><b>' + esc(t.label) + '</b>: ' + esc(t.about) + '</span></li>';
   }).join('');
 }
 function buildTileTable() {
@@ -68,7 +68,7 @@ function renderPlayers() {
   el.innerHTML = S.players.map((p, i) => {
     const needs = p.profile.needs.map(id => {
       const has = p.assets.indexOf(id) >= 0, a = assetById(id);
-      return '<li class="' + (has ? 'has' : '') + '" title="' + t(has ? 'Sudah dimiliki' : 'Belum dimiliki') + '">' + ic(has ? 'check' : ASSET_ICON[id]) + esc(a.name) + '</li>';
+      return '<li class="' + (has ? 'has' : '') + '" title="' + t(has ? 'Sudah punya' : 'Belum punya') + '">' + ic(has ? 'check' : ASSET_ICON[id]) + esc(a.name) + '</li>';
     }).join('');
     return '<article class="pcard' + (i === S.cur && !S.over ? ' is-turn' : '') + '" style="--pc:var(--p' + p.id + ')">' +
       '<div class="pcard__head">' + tokenHTML(S.shape, p.id) +
@@ -108,7 +108,7 @@ function renderControls() {
   if (!roll || !store) return;
   roll.disabled = !human || S.busy || S.modalOpen;
   store.disabled = !human || S.moving || S.modalOpen || S.over || (S.busy && !S.storeFromTile);
-  if (hint) hint.textContent = S.over ? t('Permainan selesai.') : !p ? '' : p.ai ? t('Robot sedang bermain…') : S.busy ? '' : t('Lempar dadu untuk melanjutkan.');
+  if (hint) hint.textContent = S.over ? t('Permainan selesai.') : !p ? '' : p.ai ? t('Robot sedang bermain…') : S.busy ? '' : t('Tekan Lempar dadu untuk jalan.');
 }
 function log(msg, type) {
   S.log.unshift({ msg: msg, type: type || '' });

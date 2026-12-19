@@ -1,139 +1,109 @@
 /* ============================================================================
-   MOTION — smooth, restrained interaction transitions.
-   Motion only: existing button shapes, colors, shadows, and sizes stay unchanged.
-   Loaded last so it applies consistently on desktop and mobile.
+   MOTION — semua gerak tombol & kontrol geser dibuat halus, natural, dan sedikit membal.
+   Prinsip: hover melambat halus (ease-out), ditekan cepat & tegas, dilepas membal pelan (spring).
+   Gerak dan bayangan memakai kurva + durasi yang sama, jadi "tepi" tombol tidak tertinggal.
+   Dimuat setelah kit.css & nav.css. Atur rasa gerakan lewat variabel di :root.
    ========================================================================== */
 
 :root {
-  --motion-ease: cubic-bezier(.22, 1, .36, 1);
-  --motion-spring: cubic-bezier(.2, 1.28, .36, 1);
+  /* kurva */
+  --curve-out:    cubic-bezier(.22, 1, .36, 1);      /* melambat halus di akhir */
+  --curve-press:  cubic-bezier(.3, 0, .5, 1);        /* tekan: cepat dan tegas */
+  --spring:       cubic-bezier(.34, 1.56, .64, 1);   /* membal jelas (lepas tombol) */
+  --spring-soft:  cubic-bezier(.3, 1.3, .5, 1);      /* membal tipis (geser sorotan/knob) */
+  /* durasi */
+  --btn-enter:   .24s;
+  --btn-press:   .08s;
+  --btn-release: .5s;
+  --slide:       .5s;
+  /* kompatibilitas dengan variabel lama */
+  --motion-ease: var(--curve-out);
+  --motion-spring: var(--spring);
 }
 
-button,
-a.btn,
-.choice > span {
-  transition-duration: .28s;
-  transition-timing-function: var(--motion-ease);
-}
-
-.btn,
-.iconbtn,
-.nav__btn,
-.seg button,
-.switch button,
-.sw,
-.sw i,
-.opt,
-.choice > span,
-.tile,
-.collapse-btn {
-  transition-timing-function: var(--motion-spring);
-}
-
-.btn,
-.iconbtn,
-.nav__btn,
-.seg button,
-.switch button,
-.sw,
-.opt,
-.choice > span,
-.tile,
-.collapse-btn {
-  -webkit-tap-highlight-color: transparent;
-}
-
+/* ---------- Tombol utama dan tombol ikon ---------- */
 .btn,
 .iconbtn {
-  transition-duration: .26s;
+  transition:
+    transform var(--btn-release) var(--spring),
+    box-shadow var(--btn-release) var(--spring),
+    filter .25s var(--curve-out),
+    opacity .2s linear,
+    background .3s var(--curve-out),
+    color .25s var(--curve-out);
+  -webkit-tap-highlight-color: transparent;
 }
-
+.btn:hover:not(:disabled),
+.iconbtn:hover {
+  transition-duration: var(--btn-enter), var(--btn-enter), .25s, .2s, .3s, .25s;
+  transition-timing-function: var(--curve-out);
+}
 .btn:active:not(:disabled),
-.iconbtn:active,
-.nav__btn:active,
-.seg button:active,
-.switch button:active,
-.sw:active,
-.opt:active:not(:disabled),
-.collapse-btn:active {
-  transition-duration: .12s;
+.iconbtn:active {
+  transition-duration: var(--btn-press);
+  transition-timing-function: var(--curve-press);
 }
+/* animasi klik lama bentrok dengan tombol timbul: dimatikan */
+.btn.press, .iconbtn.press, .nav__btn.press { animation: none; }
 
-.btn.press,
-.opt.press {
-  animation: pressPop .32s var(--motion-spring);
-}
-
-.nav__btn {
-  transition-duration: .3s;
-}
-
-.nav__btn .ic,
+/* ikon di dalam tombol ikut membal */
 .iconbtn .ic,
-.sw i,
-.collapse-btn .ic {
-  transition-duration: .34s;
-  transition-timing-function: var(--motion-spring);
+.btn .ic { transition: transform .45s var(--spring); }
+.iconbtn:active .ic { transition: transform var(--btn-press) var(--curve-press); }
+
+/* ---------- Tab navigasi atas ---------- */
+.nav__btn { transition: color .3s var(--curve-out), transform var(--btn-release) var(--spring), background .35s var(--curve-out), box-shadow .35s var(--curve-out); -webkit-tap-highlight-color: transparent; }
+.nav__btn:active { transform: scale(.95); transition-duration: var(--btn-press); transition-timing-function: var(--curve-press); }
+.nav__btn .ic { transition: transform .45s var(--spring), filter .3s ease; }
+/* pil sorotan tab yang meluncur (nav.js) */
+.nav__spot {
+  transition: transform var(--slide) var(--spring-soft), width var(--slide) var(--spring-soft), opacity .2s linear;
 }
 
-.nav__btn[aria-selected="true"] .ic {
-  animation: icPop .48s var(--motion-spring) both;
+/* ---------- Pilihan kartu (bidak, mode, skenario) ---------- */
+.choice > span {
+  transition:
+    transform var(--btn-release) var(--spring),
+    border-color .25s linear,
+    background .3s var(--curve-out),
+    box-shadow .35s var(--curve-out),
+    color .25s linear;
 }
+.choice:hover > span { transition-duration: var(--btn-enter), .2s, .25s, .25s, .2s; transition-timing-function: var(--curve-out); }
+.choice:active > span { transform: translateY(0) scale(.97); transition-duration: var(--btn-press); transition-timing-function: var(--curve-press); }
 
-.seg button {
-  transition-duration: .3s;
-}
+/* ---------- Tombol segmen (pengaturan: tema, bahasa, latar) ---------- */
+.seg button { transition: background .35s var(--curve-out), color .25s linear, box-shadow .35s var(--curve-out), transform var(--btn-release) var(--spring); }
+.seg button:active { transform: scale(.94); transition-duration: var(--btn-press); }
+.seg button[aria-pressed="true"] { animation: segmentSettle .45s var(--spring); }
+@keyframes segmentSettle { 0% { transform: scale(.92); } 100% { transform: scale(1); } }
 
-.seg button[aria-pressed="true"] {
-  animation: segmentSettle .28s var(--motion-spring);
-}
-
-@keyframes segmentSettle {
-  0% { transform: scale(.97); }
-  70% { transform: scale(1.015); }
-  100% { transform: scale(1); }
-}
-
-.switch button {
-  transition-duration: .34s;
-}
-
+/* ---------- Saklar geser (SFX/musik): knob meluncur + memantul + memipih saat ditekan ---------- */
+.switch button { transition: background .35s var(--curve-out), border-color .35s linear, box-shadow .35s var(--curve-out); -webkit-tap-highlight-color: transparent; }
 .switch button::after {
-  transition-duration: .38s;
-  transition-timing-function: var(--motion-spring);
+  width: 20px;
+  transition: transform var(--slide) var(--spring-soft), width .3s var(--curve-out), background .3s linear;
 }
+.switch button:active::after { width: 25px; transition-duration: .5s, .12s, .3s; }
+.switch button[aria-pressed="true"]:active::after { transform: translateX(15px); }
 
-.sw {
-  transition-duration: .26s;
-}
+/* ---------- Swatch warna ---------- */
+.sw { transition: transform .45s var(--spring), border-color .2s linear; -webkit-tap-highlight-color: transparent; }
+.sw i { transition: transform .5s var(--spring), box-shadow .3s var(--curve-out); }
+.sw:active { transform: scale(.9); transition-duration: var(--btn-press); }
 
-.sw[aria-pressed="true"] i {
-  transition-duration: .34s;
-}
+/* ---------- Opsi jawaban kartu ---------- */
+.opt { transition: transform var(--btn-release) var(--spring), box-shadow .35s var(--curve-out), background .3s var(--curve-out), border-color .25s linear; }
+.opt:hover:not(:disabled) { transition-duration: var(--btn-enter), .25s, .25s, .2s; transition-timing-function: var(--curve-out); }
+.opt:active:not(:disabled) { transform: scale(.98); transition-duration: var(--btn-press); }
 
-.settings:not([hidden]) {
-  animation-duration: .34s;
-  animation-timing-function: var(--motion-ease);
-}
+/* ---------- Panel pengaturan ---------- */
+.settings:not([hidden]) { animation: settingsSpring .45s var(--spring) both; transform-origin: top right; }
+@keyframes settingsSpring { from { opacity: 0; transform: translateY(-10px) scale(.94); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  button,
-  a.btn,
-  .choice > span,
-  .btn,
-  .iconbtn,
-  .nav__btn,
-  .seg button,
-  .switch button,
-  .switch button::after,
-  .sw,
-  .sw i,
-  .opt,
-  .tile,
-  .collapse-btn,
-  .nav__btn .ic,
-  .iconbtn .ic,
-  .collapse-btn .ic {
+  .btn, .iconbtn, .nav__btn, .nav__spot, .choice > span, .seg button, .switch button, .switch button::after,
+  .sw, .sw i, .opt, .iconbtn .ic, .btn .ic, .nav__btn .ic {
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;

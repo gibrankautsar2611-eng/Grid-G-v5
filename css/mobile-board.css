@@ -1,0 +1,45 @@
+/* ============================================================================
+   PAPAN VERSI HP: petak menampilkan ikon + nama seperti desktop, ukurannya diperkecil.
+   Dimuat PALING AKHIR. Hapus <link href="css/mobile-board.css"> untuk kembali ke papan ikon saja.
+   Atur ukuran lewat variabel di bawah:
+     --m-badge : ukuran lingkaran ikon      --m-name : ukuran huruf nama petak
+     --m-pawn  : ukuran bidak
+   ========================================================================== */
+
+@media (max-width: 920px) {
+  .board { --badge: var(--m-badge, 17px); --pawn: var(--m-pawn, 16px); --m-name: 7.4px; }
+
+  .board { gap: 2px; padding: 5px; }
+  .tile {
+    container-type: inline-size;   /* ukuran huruf nama mengikuti lebar petak */
+    padding: 4px 0 3px;
+    gap: 2px;
+    justify-content: flex-start;
+  }
+  .tile__ic .ic { width: 62%; height: 62%; }
+  .tile.is-corner .tile__ic { width: calc(var(--badge) * 1.2); height: calc(var(--badge) * 1.2); }
+
+  /* nama petak tampil lagi (sebelumnya disembunyikan di responsive.css) */
+  .tile__name {
+    display: -webkit-box;
+    -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-family: var(--font-body);  /* Inter lebih ramping dari Sora */
+    font-size: max(6.3px, min(var(--m-name), 19.5cqw)); line-height: 1.12; font-weight: 700;
+    letter-spacing: -.02em; padding-inline: 1px; width: 100%;
+    word-break: normal; overflow-wrap: normal; hyphens: manual;  /* dipenggal per suku kata (js/mobile-board.js) */
+    color: var(--text);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  }
+  html[lang="en"] .tile__name { hyphens: auto; -webkit-hyphens: auto; }  /* Inggris: pemenggalan bawaan browser */
+  .tile.is-corner .tile__name { font-size: max(6.6px, min(calc(var(--m-name) + .4px), 19.5cqw)); font-weight: 800; }
+
+  /* bidak di dasar petak, tidak menutupi nama */
+  .tile__tokens { bottom: -5px; }
+  .tile__tokens .tk { margin-inline: calc(var(--pawn) * -.28); }
+}
+
+/* HP sempit (lebar 360-400 px) */
+@media (max-width: 400px) {
+  .board { --m-badge: 15px; --m-pawn: 14px; }
+  .board { --m-name: 7px; gap: 2px; padding: 4px; }
+}

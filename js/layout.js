@@ -18,7 +18,7 @@
     const card = document.createElement('section');
     card.className = 'card card--pad doc legend-card';
     const h = document.createElement('h2');
-    h.textContent = t('Keterangan petak');
+    h.textContent = t('Arti setiap petak');
     card.appendChild(h);
     card.appendChild(legend);
     howto.appendChild(card);

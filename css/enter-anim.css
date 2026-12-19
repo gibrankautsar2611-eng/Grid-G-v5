@@ -1,0 +1,44 @@
+/* ============================================================================
+   ANIMASI MASUK & PINDAH TAB: slide up + fade in / fade out.
+   Pasangan file: js/enter-anim.js (yang memilih elemen dan mengatur urutan muncul).
+   Hapus <link href="css/enter-anim.css"> dan <script src="js/enter-anim.js"> untuk mematikan.
+   Atur rasa animasi lewat variabel di :root.
+   ========================================================================== */
+:root {
+  --ea-dist: 18px;                          /* jarak geser ke atas saat muncul */
+  --ea-in: .55s;                            /* lama muncul tiap elemen */
+  --ea-out: .22s;                           /* lama hilang tiap elemen */
+  --ea-curve: cubic-bezier(.22, 1, .36, 1); /* melambat halus di akhir */
+}
+
+/* animasi .view lama dimatikan supaya tidak dobel */
+html.ea-on .view { animation: none; }
+
+/* sebelum giliran muncul: disembunyikan */
+.ea-pre { opacity: 0; }
+
+/* muncul: slide up + fade in. "backwards" = setelah selesai tidak menyisakan transform */
+.ea-in {
+  animation: eaIn var(--ea-in) var(--ea-curve) backwards;
+  animation-delay: var(--ea-d, 0ms);
+}
+@keyframes eaIn {
+  from { opacity: 0; transform: translateY(var(--ea-dist)); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* hilang saat pindah tab: slide up + fade out */
+.ea-out {
+  animation: eaOut var(--ea-out) cubic-bezier(.4, 0, 1, 1) forwards;
+  animation-delay: var(--ea-d, 0ms);
+  pointer-events: none;
+}
+@keyframes eaOut {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(calc(var(--ea-dist) * -.7)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ea-pre { opacity: 1; }
+  .ea-in, .ea-out { animation: none; }
+}
