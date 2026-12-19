@@ -7,12 +7,10 @@
    Ukuran yang disarankan: hero 480x300, lainnya 400x160 (perbandingan lebar:tinggi sama agar tidak terpotong).
    Mematikan satu gambar: isi alamatnya dengan '' (kosong). */
 const ART = {
-  hero:      'assets/img/art/hero.svg',        // beranda
-  situation: 'assets/img/art/situation.svg',   // kartu pertanyaan / situasi
-  event:     'assets/img/art/event.svg',       // kartu peristiwa
-  store:     'assets/img/art/store.svg',       // Toko Siaga
-  community: 'assets/img/art/community.svg',   // aksi komunitas
-  blackout:  'assets/img/art/blackout.svg',    // layar blackout / kabel putus
+  hero:      'assets/img/art/hero.webp',
+event:     'assets/img/art/event.webp',
+store:     'assets/img/art/store.webp',
+blackout:  'assets/img/art/blackout.webp',
   victory:   'assets/img/art/victory.svg'      // layar hasil permainan
 };
 

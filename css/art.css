@@ -1,20 +1,21 @@
 /* ============================================================================
-   ILUSTRASI — penempatan dan ukuran gambar. Dimuat paling akhir.
+   ILUSTRASI: penempatan dan ukuran gambar. Dimuat paling akhir.
+   Gambar ditampilkan dengan perbandingan aslinya (tidak dipotong).
    Hapus <link> ini (dan art.js) untuk menghilangkan semua ilustrasi.
    ========================================================================== */
 .hero__art { margin-top: 18px; max-width: 460px; }
 .hero__art img { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 6px 0 var(--line-strong), var(--sh-2); }
 
-.modal__art { margin: 0 0 12px; border-radius: 16px; overflow: hidden; max-height: 118px; background: var(--surface-2); }
-.modal__art img { display: block; width: 100%; height: 118px; object-fit: cover; object-position: center 60%; }
+/* kartu / toko / hasil: gambar utuh, tinggi dibatasi agar kartu tidak terlalu panjang */
+.modal__art { display: flex; justify-content: center; margin: 0 0 12px; border-radius: 16px; overflow: hidden; background: var(--surface-2); }
+.modal__art img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; object-position: center; }
 
 .blackout__art { width: min(86vw, 360px); margin: 0 auto 14px; }
-.blackout__art img { display: block; width: 100%; height: auto; border-radius: 20px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
+.blackout__art img { display: block; width: auto; max-width: 100%; max-height: min(36vh, 250px); height: auto; margin: 0 auto; border-radius: 20px; box-shadow: 0 6px 0 rgba(0, 0, 0, .35); }
 .blackout__icon { display: none; }
 .blackout__art + .blackout__icon { display: none; }
 
 :root[data-device="mobile"] .hero__art { max-width: 100%; }
-:root[data-device="mobile"] .hero__art img { max-height: 170px; object-fit: cover; }
-:root[data-device="mobile"] .modal__art { max-height: 78px; margin-bottom: 8px; }
-:root[data-device="mobile"] .modal__art img { height: 78px; }
+:root[data-device="mobile"] .modal__art { margin-bottom: 8px; }
+:root[data-device="mobile"] .modal__art img { max-height: 104px; }
 @media (max-height: 640px) { .modal__art { display: none; } }
