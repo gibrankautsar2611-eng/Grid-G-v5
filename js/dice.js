@@ -49,7 +49,10 @@ const Dice3D = (() => {
   const qfromto = (a, b) => {
     const d = dot(a, b);
     if (d > 0.999999) return [1, 0, 0, 0];
-    if (d < -0.999999) return [0, 0, 1, 0];
+    if (d < -0.999999) {                       // berlawanan arah (mis. sisi 5 -> atas): putar 180 derajat pada sumbu yang tegak lurus a
+      const ax = Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], c = norm(cross(a, ax));
+      return [0, c[0], c[1], c[2]];
+    }
     const c = cross(a, b), q = [1 + d, c[0], c[1], c[2]], l = Math.hypot(q[0], q[1], q[2], q[3]);
     return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
   };
