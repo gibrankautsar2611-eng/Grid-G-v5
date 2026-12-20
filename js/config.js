@@ -26,7 +26,7 @@ const AUDIO_VOLUME = { bgm: 0.32, sfx: 0.95 };
    Opsi B -> 'grid'   : sembilan sel jaringan listrik menyala bergantian
    Opsi C -> 'bar'    : bilah daya dengan persentase + tip kesiapsiagaan
    ========================================================================== */
-const LOADER_STYLE = 'orbit';
+const LOADER_STYLE = 'grid';
 const LOADER_MS = 2100;
 
 /* ============================================================================
