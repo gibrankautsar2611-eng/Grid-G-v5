@@ -18,7 +18,7 @@ const AUDIO_SRC = {
   victory:  '',   // fanfare saat pemain menang  (contoh: 'assets/audio/victory.mp3')
   confetti: ''    // letupan konfeti             (contoh: 'assets/audio/confetti.mp3')
 };
-const AUDIO_VOLUME = { bgm: 0.32, sfx: 0.75 };
+const AUDIO_VOLUME = { bgm: 0.32, sfx: 0.95 };
 
 /* ============================================================================
    ===== BLOK 2 : LOADING SCREEN ==============================================

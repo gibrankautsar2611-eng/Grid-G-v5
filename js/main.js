@@ -242,8 +242,9 @@ function init() {
       Settings = Object.assign({}, DEFAULT_SETTINGS, { lang: I18N.lang });
       saveSettings(); applySettings();
       $('#fName').value = ''; $('#fAge').value = ''; $('#fAge').value = '';
-      buildTokenPick(); renderProgress(); checkResume();
+      buildTokenPick(); renderProgress();
       hideModal();
+      goHome();   // tutup permainan yang sedang berjalan, tampilkan layar awal, pindah ke tab Main
       toast(t('Semua data sudah dihapus'), 'ok', 'trash');
     });
   });
