@@ -13,7 +13,7 @@ const AUDIO_BOOST = {
   bgm: 2.4,    // penguat musik latar pada volume 100%
   out: 1.5     // penguat akhir (sebelum limiter)
 };
-const VOL_DEFAULT = { sfx: 80, bgm: 50 };
+const VOL_DEFAULT = { sfx: 70, bgm: 30 };
 ICONS.music = ICONS.music || '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
 
 const Audio2 = {

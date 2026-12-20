@@ -6,7 +6,7 @@
    Isi dengan URL berkas (mis. 'audio/click.mp3') untuk memakai audio sendiri.
    ========================================================================== */
 const AUDIO_SRC = {
-  bgm:      '',
+  bgm:      'assets/audio/Grid-G_Game Backsound.mp3',
   click:    '',
   dice:     '',
   move:     '',
