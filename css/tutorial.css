@@ -1,0 +1,112 @@
+/* =====================================================================
+   TUTORIAL PEMAIN BARU (js/tutorial.js)
+   Layar menggelap seperti kartu pertanyaan; hanya bagian yang disorot terang.
+   ===================================================================== */
+.tut { position: fixed; inset: 0; z-index: 120; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease-soft); }
+.tut.is-in { opacity: 1; }
+
+/* Lubang sorotan: bayangan raksasa menggelapkan seluruh layar di luar lubang */
+.tut__spot {
+  position: fixed; left: 0; top: 0; width: 0; height: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 200vmax var(--scrim);
+  pointer-events: none;
+}
+.tut.is-moving .tut__spot { transition: transform .38s var(--ease), width .38s var(--ease), height .38s var(--ease); }
+.tut.has-target .tut__spot { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Ajakan ketuk: cincin berdenyut di sekitar tombol */
+.tut[data-mode="tap"].has-target .tut__spot::after {
+  content: ""; position: absolute; inset: -4px; border-radius: inherit;
+  border: 2px solid var(--accent);
+  animation: tutPulse 1.4s var(--ease-soft) infinite;
+}
+@keyframes tutPulse {
+  0%   { opacity: .9; transform: scale(1); }
+  100% { opacity: 0;  transform: scale(1.14); }
+}
+
+/* Penghalang di luar lubang: menahan ketukan, tetapi gulir halaman tetap bisa */
+.tut__block { position: fixed; pointer-events: auto; background: transparent; }
+
+/* Gelembung penjelasan */
+.tut__bubble {
+  position: fixed; left: 0; top: 0; pointer-events: auto;
+  padding: 14px 16px 14px;
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--sh-3);
+  color: var(--text);
+}
+.tut.is-moving .tut__bubble { transition: transform .38s var(--ease); }
+.tut__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.tut__step { font-size: var(--fs-200); font-weight: 700; letter-spacing: var(--tr-wide); text-transform: uppercase; color: var(--accent-text); }
+.tut__skip {
+  border: 0; background: none; padding: 4px 2px; cursor: pointer;
+  font-size: var(--fs-300); color: var(--text-mute); text-decoration: underline; text-underline-offset: 3px;
+}
+.tut__skip:hover { color: var(--text); }
+.tut__title { font-family: var(--font-head); font-size: var(--fs-600); font-weight: 700; line-height: var(--lh-snug); margin: 0 0 4px; }
+.tut__text { font-size: var(--fs-400); color: var(--text-dim); line-height: 1.5; margin: 0; }
+.tut__foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+/* Tombol Lanjut: ringkas, membal saat diketuk */
+.tut__next {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 7px 12px 7px 16px; border: 0; border-radius: var(--r-pill); cursor: pointer;
+  font-family: var(--font-head); font-size: var(--fs-400); font-weight: 800;
+  background: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 52%, #000);
+  transition: transform .12s var(--ease-spring), box-shadow .12s ease;
+}
+.tut__next .ic { width: 16px; height: 16px; }
+.tut__next:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 52%, #000); }
+.tut__next:focus-visible, .tut__skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tut__next.is-pop { animation: tutPop .42s var(--ease-spring); }
+@keyframes tutPop {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(.86); }
+  65%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* Ketukan di luar sorotan: gelembung bergoyang kecil */
+.tut__bubble.is-nudge .tut__title { animation: tutNudge .4s var(--ease-soft); }
+@keyframes tutNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* HP: menu tab tetap tersembunyi saat papan tampil; tutorial memakai tombol info (i) */
+
+@media (prefers-reduced-motion: reduce) {
+  .tut__spot, .tut__bubble { transition: none; }
+  .tut[data-mode="tap"].has-target .tut__spot::after, .tut__next.is-pop, .tut__bubble.is-nudge .tut__title { animation: none; }
+}
+
+/* Petunjuk "geser layar": hanya saat sorotan lebih tinggi dari layar */
+.tut__hint { display: none; align-items: center; gap: 4px; margin: 6px 0 0; font-size: var(--fs-300); font-weight: 600; color: var(--accent-text); }
+.tut__hint .ic { width: 14px; height: 14px; animation: tutBob 1.2s ease-in-out infinite; }
+.tut.is-tall .tut__hint { display: flex; }
+@keyframes tutBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+/* ===== HP: gelembung selebar layar, huruf ringkas tetapi terbaca ===== */
+@media (max-width: 600px) {
+  .tut__bubble { padding: 11px 13px 12px; border-radius: 16px; max-height: calc(100svh - 24px); overflow: auto; }
+  .tut__top { margin-bottom: 4px; }
+  .tut__step { font-size: 10px; }
+  .tut__skip { font-size: .75rem; padding: 6px 2px; }      /* area ketuk tetap cukup */
+  .tut__title { font-size: .9375rem; margin-bottom: 3px; }
+  .tut__text { font-size: .8125rem; line-height: 1.45; }
+  .tut__hint { font-size: .75rem; margin-top: 5px; }
+  .tut__foot { margin-top: 8px; }
+  .tut__next { padding: 7px 11px 7px 14px; font-size: .8125rem; min-height: 34px; }
+  .tut__spot { border-radius: 14px; }
+}
+/* Layar pendek (HP mendatar atau HP kecil) */
+@media (max-height: 600px) {
+  .tut__text { font-size: .78rem; line-height: 1.4; }
+  .tut__foot { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .tut__hint .ic { animation: none; } }

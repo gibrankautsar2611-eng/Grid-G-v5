@@ -29,7 +29,7 @@ function getCookie(n) {
 }
 function uid() { return 'gg-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
 
-const DEFAULT_SETTINGS = { theme: 'dark', accent: 'voltage', bg: 'doodle', sfx: true, bgm: false, lang: 'id' };
+const DEFAULT_SETTINGS = { theme: 'dark', accent: 'voltage', bg: 'doodle', sfx: true, bgm: false, volSfx: 80, volBgm: 50, muted: false, lang: 'id' };
 let Settings = Object.assign({}, DEFAULT_SETTINGS, Store.get(KEY.settings, {}));
 let Profile = Store.get(KEY.profile, null);
 let Progress = Store.get(KEY.progress, { games: [], totals: { plays: 0, bestScore: 0, totalMs: 0, correct: 0, answered: 0 } });

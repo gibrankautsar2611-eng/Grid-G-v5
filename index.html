@@ -30,6 +30,9 @@
 <link rel="stylesheet" href="css/mobile-board.css">
 <link rel="stylesheet" href="css/enter-anim.css">
 <link rel="stylesheet" href="css/morse.css">
+<link rel="stylesheet" href="css/hierarchy.css">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" href="css/mobile-pages.css">
 </head>
 <body>
 <div class="bgfx" aria-hidden="true">
@@ -58,7 +61,7 @@
     <div class="tools">
       <button class="iconbtn" type="button" id="btnLang" aria-label="Bahasa / Language"><b>ID</b></button>
       <button class="iconbtn" type="button" id="btnTheme" aria-label="Ganti tema gelap atau terang"></button>
-      <button class="iconbtn" type="button" id="btnSfx" aria-label="Efek suara" aria-pressed="true"></button>
+      <button class="iconbtn" type="button" id="btnSfx" aria-label="Bisukan semua suara" aria-pressed="false"></button>
       <div class="settings-wrap">
         <button class="iconbtn" type="button" id="btnSettings" aria-label="Pengaturan tampilan" aria-expanded="false" data-ic="sliders"></button>
         <div class="settings card" id="settings" hidden>
@@ -90,8 +93,18 @@
           </section>
           <section>
             <h4>Suara</h4>
-            <div class="switch"><span>Efek suara (SFX)</span><button type="button" id="swSfx" aria-pressed="true" aria-label="Efek suara"></button></div>
-            <div class="switch"><span>Musik latar</span><button type="button" id="swBgm" aria-pressed="false" aria-label="Musik latar"></button></div>
+            <div class="vol" data-ch="sfx">
+              <button type="button" class="vol__ic" aria-pressed="false" aria-label="Bisukan efek suara"></button>
+              <label for="volSfx">Efek suara (SFX)</label>
+              <output for="volSfx">80%</output>
+              <input type="range" id="volSfx" min="0" max="100" step="5" value="80" aria-label="Volume efek suara">
+            </div>
+            <div class="vol" data-ch="bgm">
+              <button type="button" class="vol__ic" aria-pressed="false" aria-label="Bisukan musik"></button>
+              <label for="volBgm">Musik latar</label>
+              <output for="volBgm">50%</output>
+              <input type="range" id="volBgm" min="0" max="100" step="5" value="50" aria-label="Volume musik">
+            </div>
           </section>
         </div>
       </div>
@@ -382,6 +395,7 @@
 <script src="js/game.js"></script>
 <script src="js/modal.js"></script>
 <script src="js/progress.js"></script>
+<script src="js/odometer.js"></script>
 <script src="js/main.js"></script>
 <script src="js/juice.js"></script>
 <script src="js/layout.js"></script>
@@ -395,5 +409,6 @@
 <script src="js/enter-anim.js"></script>
 <script src="js/morse.js"></script>
 <script src="js/keyboard.js"></script>
+<script src="js/tutorial.js"></script>
 </body>
 </html>

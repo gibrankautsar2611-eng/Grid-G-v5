@@ -43,6 +43,7 @@ function init() {
     $('#swatches').innerHTML = swatchHTML();
     applySettings();
     if (S.started && S.players.length) {
+      relabelBoard();   // nama petak + nama bawaan pemain ikut bahasa baru
       setStage(boardSpaces[cur().pos]);
       renderPlayers(); renderControls();
       const hint = $('#stageHint');
@@ -68,8 +69,7 @@ function init() {
     saveSettings(); applySettings(); Audio2.init(); Audio2.play('click');
   });
   $('#btnSfx').addEventListener('click', () => {
-    Audio2.init(); Audio2.setSfx(!Settings.sfx); applySettings();
-    if (Settings.sfx) Audio2.play('click');
+    Audio2.init(); Audio2.resume(); Audio2.setMuted(!Settings.muted);   // bisu / nyala semua suara
   });
   const btnSet = $('#btnSettings'), panel = $('#settings');
     /* Di layar kecil panel pengaturan dipindah ke <body> supaya "fixed" selalu menempel ke layar. */
@@ -100,8 +100,14 @@ function init() {
     if (lg) { setLang(lg.dataset.lang); Audio2.play('click'); return; }
     const bg = e.target.closest('button[data-bg]');
     if (bg) { Settings.bg = bg.dataset.bg; saveSettings(); applySettings(); Audio2.play('click'); return; }
-    if (e.target.closest('#swSfx')) { Audio2.init(); Audio2.setSfx(!Settings.sfx); applySettings(); return; }
-    if (e.target.closest('#swBgm')) { Audio2.init(); Audio2.setBgm(!Settings.bgm); applySettings(); return; }
+    const vi = e.target.closest('.vol__ic');
+    if (vi) {
+      const ch = vi.closest('.vol').dataset.ch; Audio2.init(); Audio2.resume();
+      if (ch === 'sfx') Audio2.setSfx(Audio2.vol('sfx') === 0); else Audio2.setBgm(Audio2.vol('bgm') === 0);
+      if (Audio2.vol(ch) > 0 && Settings.muted) Audio2.setMuted(false);
+      if (ch === 'sfx' && Audio2.audible('sfx')) Audio2.play('coin');
+      return;
+    }
   });
 
   /* --- formulir --- */

@@ -83,7 +83,7 @@ function trapResult(p, d1, d2, hint) {
     log(msg, hit ? 'ok' : 'warn'); Audio2.play(hit ? 'correct' : 'coin');
     if (!p.ai) showBanner('up', t(hit ? 'Berhasil keluar!' : 'Bantuan datang!'), msg);
     renderPlayers();
-    later(() => movePlayer(p, d1 + d2), rm() ? 200 : 900);
+      later(() => (hit ? movePlayer(p, d1 + d2) : finishTurn()), rm() ? 200 : 900);
   } else {
     const msg = t('Jumlah dadu belum {need} atau lebih. {name} masih terjebak ({n}).', { need: need, name: p.name, n: p.trapTurns + (max > 0 ? '/' + max : '') });
     if (hint) hint.textContent = msg;

@@ -19,6 +19,30 @@ function buildBoard() {
   b.innerHTML = html;
   placeStage();
 }
+/* Ganti bahasa di tengah permainan: petak hanya digambar sekali saat mulai (buildBoard),
+   jadi nama petak dan nama bawaan pemain diterjemahkan ulang di tempat, tanpa menggambar
+   ulang papan (bidak dan panel dadu tetap di posisinya). Dipanggil dari relocalize (main.js). */
+function relabelBoard() {
+  boardSpaces.forEach(s => {
+    const el = document.getElementById('tile' + s.id); if (!el) return;
+    const t0 = TYPE[s.type] || {};
+    const nm = el.querySelector('.tile__name');
+    if (nm) { nm.textContent = s.short; delete nm.dataset.hy; }   // data-hy: penggalan suku kata (mobile-board.js) dihitung ulang
+    el.title = s.name + ': ' + t0.label;
+    el.setAttribute('aria-label', s.name + ', ' + t0.label);
+  });
+  // Nama bawaan (Kamu, Robot Sumatra, Pemain 2, ...) ikut bahasa; nama yang diketik pemain tidak diubah
+  const defaults = ['Kamu', 'Robot Sumatra', 'Robot Kalimantan', 'Robot Sulawesi'].map(k => ({ k: k }))
+    .concat([1, 2, 3, 4].map(n => ({ k: 'Pemain {n}', n: n })));
+  const say = (d, lang) => {
+    const base = lang === 'en' && EN[d.k] !== undefined ? EN[d.k] : d.k;
+    return base.replace('{n}', d.n);
+  };
+  (S.players || []).forEach(p => {
+    const d = defaults.filter(x => p.name === say(x, 'id') || p.name === say(x, 'en'))[0];
+    if (d) p.name = say(d, I18N.lang);
+  });
+}
 function buildLegend() {
   const el = $('#legend'); if (!el) return;
   el.innerHTML = Object.keys(TYPE).map(k => {

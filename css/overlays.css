@@ -196,3 +196,14 @@ pre.code b { color: var(--accent-text); font-weight: 600; }
 .kv > div { padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
 .kv dt { font-size: var(--fs-200); text-transform: uppercase; letter-spacing: .06em; color: var(--text-mute); font-weight: 600; }
 .kv dd { margin: 2px 0 0; font-family: var(--font-head); font-size: var(--fs-700); font-weight: 700; }
+
+/* ===== Odometer (angka berputar di tab Data & Progres) ===== */
+/* Selektor diawali .num agar tidak tertimpa aturan seperti ".dstat span" */
+.num .odo { display: inline-flex; align-items: flex-start; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: top; }
+.num .odo, .num .odo span { font: inherit; color: inherit; margin: 0; padding: 0; letter-spacing: inherit; }
+.num .odo .odo__d { display: inline-block; height: 1em; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent); }
+.num .odo .odo__strip { display: flex; flex-direction: column; will-change: transform; }
+.num .odo .odo__strip > span { display: block; height: 1em; line-height: 1; text-align: center; }
+.num .odo .odo__sep { display: inline-block; height: 1em; line-height: 1; }

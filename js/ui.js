@@ -32,11 +32,7 @@ function applySettings() {
   const an = $('#accentName'); if (an && a) an.textContent = t('Warna dipilih: {name}', { name: tr(a.name) });
   const bt = $('#btnTheme');
   if (bt) { bt.innerHTML = ic(Settings.theme === 'dark' ? 'moon' : 'sun'); bt.setAttribute('aria-label', t(Settings.theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap')); }
-  const bs = $('#btnSfx');
-  if (bs) { bs.innerHTML = ic(Settings.sfx ? 'vol' : 'mute'); bs.setAttribute('aria-pressed', Settings.sfx ? 'true' : 'false'); bs.classList.toggle('on', Settings.sfx); }
-  const sw1 = $('#swSfx'), sw2 = $('#swBgm');
-  if (sw1) sw1.setAttribute('aria-pressed', Settings.sfx ? 'true' : 'false');
-  if (sw2) sw2.setAttribute('aria-pressed', Settings.bgm ? 'true' : 'false');
+  Audio2.syncUI();   // tombol bisu global + slider volume (js/audio.js)
   paintDoodle();
 }
 function paintDoodle() {

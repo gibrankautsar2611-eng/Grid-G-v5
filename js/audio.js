@@ -1,18 +1,47 @@
 'use strict';
 
-/* ===================== Audio ===================== */
+/* ===================== Audio =====================
+   Jalur suara:  SFX (master) --+
+                                +--> out (bisu global) --> limiter --> speaker
+                 Musik (bgmGain)+
+   - Settings.muted       : bisu global (tombol speaker di bar atas)
+   - Settings.sfx / .bgm  : bisu per kanal (ikon di samping slider)
+   - Settings.volSfx/.volBgm : volume 0-100 (slider di menu Personalisasi)
+   Suara terlalu pelan? Naikkan angka di AUDIO_BOOST. Limiter mencegah suara pecah. */
+const AUDIO_BOOST = {
+  sfx: 3.2,    // penguat efek suara pada volume 100%
+  bgm: 2.4,    // penguat musik latar pada volume 100%
+  out: 1.5     // penguat akhir (sebelum limiter)
+};
+const VOL_DEFAULT = { sfx: 80, bgm: 50 };
+ICONS.music = ICONS.music || '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+
 const Audio2 = {
-  ctx: null, master: null, files: {}, bgmEl: null, started: false,
+  ctx: null, master: null, bgmGain: null, out: null, files: {}, bgmEl: null, started: false,
+  vol(k) {   // volume kanal 0..1 (sudah memperhitungkan bisu kanal, belum bisu global)
+    const on = k === 'sfx' ? Settings.sfx : Settings.bgm;
+    const v = k === 'sfx' ? Settings.volSfx : Settings.volBgm;
+    const n = typeof v === 'number' ? v : VOL_DEFAULT[k];
+    return on ? Math.max(0, Math.min(100, n)) / 100 : 0;
+  },
+  audible(k) { return !Settings.muted && this.vol(k) > 0; },
   init() {
     if (this.started) return;
     this.started = true;
+    // iPhone/iPad: Web Audio tetap berbunyi walau saklar senyap aktif (Safari 17+)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) {
       try {
-        this.ctx = new AC();
-        this.master = this.ctx.createGain();
-        this.master.gain.value = Settings.sfx ? AUDIO_VOLUME.sfx : 0;
-        this.master.connect(this.ctx.destination);
+        this.ctx = new AC({ latencyHint: 'interactive' });
+        const c = this.ctx;
+        const lim = c.createDynamicsCompressor();
+        lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12;
+        lim.attack.value = 0.003; lim.release.value = 0.2;
+        lim.connect(c.destination);
+        this.out = c.createGain(); this.out.connect(lim);
+        this.master = c.createGain(); this.master.connect(this.out);
+        this.bgmGain = c.createGain(); this.bgmGain.connect(this.out);
       } catch (e) { this.ctx = null; }
     }
     Object.keys(AUDIO_SRC).forEach(k => {
@@ -20,22 +49,40 @@ const Audio2 = {
       try { const a = new Audio(AUDIO_SRC[k]); a.preload = 'auto'; this.files[k] = a; } catch (e) {}
     });
     if (AUDIO_SRC.bgm) {
-      try {
-        this.bgmEl = new Audio(AUDIO_SRC.bgm);
-        this.bgmEl.loop = true;
-        this.bgmEl.volume = AUDIO_VOLUME.bgm;
-      } catch (e) {}
+      try { this.bgmEl = new Audio(AUDIO_SRC.bgm); this.bgmEl.loop = true; } catch (e) {}
     }
+    // HP sering menangguhkan audio setelah aplikasi di latar belakang: bangunkan lagi
+    const wake = () => this.resume();
+    document.addEventListener('pointerdown', wake, true);
+    document.addEventListener('keydown', wake, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+    this.applyVolume(true);
     this.syncBgm();
   },
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); },
-  setSfx(on) {
-    Settings.sfx = on; saveSettings();
-    if (this.master && this.ctx) this.master.gain.setTargetAtTime(on ? AUDIO_VOLUME.sfx : 0, this.ctx.currentTime, 0.02);
+  resume() { if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {}); },
+  applyVolume(instant) {
+    if (this.ctx) {
+      const t = this.ctx.currentTime, set = (g, v) => instant ? g.gain.setValueAtTime(v, t) : g.gain.setTargetAtTime(v, t, 0.03);
+      set(this.master, this.vol('sfx') * AUDIO_BOOST.sfx);
+      set(this.bgmGain, this.vol('bgm') * AUDIO_BOOST.bgm);
+      set(this.out, Settings.muted ? 0 : AUDIO_BOOST.out);
+    }
+    if (this.bgmEl) this.bgmEl.volume = Settings.muted ? 0 : this.vol('bgm');
   },
-  setBgm(on) { Settings.bgm = on; saveSettings(); this.syncBgm(); },
+  /* ---- pengubah pengaturan (semua menyimpan dan menyegarkan tampilan) ---- */
+  commit() { saveSettings(); this.applyVolume(); this.syncBgm(); this.syncUI(); },
+  setMuted(on) { Settings.muted = !!on; this.commit(); },
+  setSfx(on) { Settings.sfx = !!on; if (on && !Settings.volSfx) Settings.volSfx = VOL_DEFAULT.sfx; this.commit(); },
+  setBgm(on) { Settings.bgm = !!on; if (on && !Settings.volBgm) Settings.volBgm = VOL_DEFAULT.bgm; this.commit(); },
+  setVolume(k, v) {
+    v = Math.max(0, Math.min(100, Math.round(v)));
+    if (k === 'sfx') { Settings.volSfx = v; Settings.sfx = v > 0; } else { Settings.volBgm = v; Settings.bgm = v > 0; }
+    if (v > 0) Settings.muted = false;   // menggeser slider = ingin mendengar
+    this.commit();
+  },
   syncBgm() {
-    if (Settings.bgm) {
+    const want = Settings.bgm && this.vol('bgm') > 0 && !Settings.muted;
+    if (want) {
       if (this.bgmEl) { this.bgmEl.play().catch(() => {}); }
       else this.synthBgmStart();
     } else {
@@ -43,22 +90,53 @@ const Audio2 = {
       this.synthBgmStop();
     }
   },
+  /* ---- tampilan: tombol bar atas + slider di Personalisasi ---- */
+  syncUI() {
+    const muted = !!Settings.muted;
+    const bs = document.getElementById('btnSfx');
+    if (bs) {
+      bs.innerHTML = ic(muted ? 'mute' : 'vol');
+      bs.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      bs.setAttribute('aria-label', t(muted ? 'Nyalakan semua suara' : 'Bisukan semua suara'));
+      bs.title = bs.getAttribute('aria-label');
+      bs.classList.toggle('on', !muted);
+    }
+    [['sfx', 'vol'], ['bgm', 'music']].forEach(([k, icon]) => {
+      const box = document.querySelector('.vol[data-ch="' + k + '"]'); if (!box) return;
+      const v = this.vol(k);
+      const shown = v > 0 ? Math.round(v * 100) : 0;
+      const r = box.querySelector('input'), o = box.querySelector('output'), b = box.querySelector('.vol__ic');
+      if (r && document.activeElement !== r) r.value = shown;
+      if (r) r.style.setProperty('--fill', shown + '%');
+      if (o) o.textContent = shown + '%';
+      const off = v === 0 || muted;
+      if (b) {
+        // kedua ikon dibuat sekali lalu ditukar lewat CSS (mengganti isi tombol saat diklik
+        // membuat panel Personalisasi mengira klik terjadi di luar panel dan menutup sendiri)
+        if (!b.firstChild) b.innerHTML = '<span class="vol__on">' + ic(icon) + '</span><span class="vol__off">' + ic('mute') + '</span>';
+        b.setAttribute('aria-pressed', v === 0 ? 'true' : 'false');
+        b.setAttribute('aria-label', t(k === 'sfx' ? (v === 0 ? 'Nyalakan efek suara' : 'Bisukan efek suara') : (v === 0 ? 'Nyalakan musik' : 'Bisukan musik')));
+        b.title = b.getAttribute('aria-label');
+      }
+      box.classList.toggle('is-off', off);
+    });
+  },
   /* Musik latar sintetis: arpeggio pelan, dipakai bila AUDIO_SRC.bgm kosong */
   bgmTimer: null, bgmStep: 0,
   synthBgmStart() {
     if (!this.ctx || this.bgmTimer) return;
     const notes = [196.00, 233.08, 293.66, 349.23, 293.66, 233.08];
     const tick = () => {
-      if (!Settings.bgm || !this.ctx) return;
+      if (!this.ctx || !this.bgmGain) return;
       const f = notes[this.bgmStep % notes.length]; this.bgmStep++;
       const t = this.ctx.currentTime + 0.02;
       [f, f * 2].forEach((freq, i) => {
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = i ? 'sine' : 'triangle'; o.frequency.value = freq;
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime((i ? 0.022 : 0.05) * AUDIO_VOLUME.bgm / 0.32, t + 0.25);
+        g.gain.linearRampToValueAtTime(i ? 0.022 : 0.05, t + 0.25);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-        o.connect(g); g.connect(this.ctx.destination);
+        o.connect(g); g.connect(this.bgmGain);
         o.start(t); o.stop(t + 2);
       });
     };
@@ -68,7 +146,7 @@ const Audio2 = {
   synthBgmStop() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
   playFile(k) {
     const a = this.files[k]; if (!a) return false;
-    try { const c = a.cloneNode(); c.volume = Settings.sfx ? AUDIO_VOLUME.sfx : 0; c.play().catch(() => {}); } catch (e) {}
+    try { const c = a.cloneNode(); c.volume = Settings.muted ? 0 : this.vol('sfx'); c.play().catch(() => {}); } catch (e) {}
     return true;
   },
   tone(type, f0, f1, t, dur, vol) {
@@ -95,7 +173,7 @@ const Audio2 = {
   },
   now() { return this.ctx ? this.ctx.currentTime + 0.02 : 0; },
   play(k) {
-    if (!Settings.sfx) return;
+    if (!this.audible('sfx')) return;
     this.resume();
     if (this.playFile(k)) return;
     if (!this.ctx) return;
@@ -125,3 +203,18 @@ const Audio2 = {
     }
   }
 };
+
+/* ---- Slider volume di menu Personalisasi ---- */
+(function () {
+  function bind() {
+    [['volSfx', 'sfx'], ['volBgm', 'bgm']].forEach(([id, k]) => {
+      const r = document.getElementById(id); if (!r) return;
+      r.addEventListener('input', () => { Audio2.init(); Audio2.resume(); Audio2.setVolume(k, +r.value); });
+      // contoh bunyi saat slider SFX dilepas
+      r.addEventListener('change', () => { if (k === 'sfx' && Audio2.audible('sfx')) Audio2.play('coin'); });
+    });
+    Audio2.syncUI();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+})();

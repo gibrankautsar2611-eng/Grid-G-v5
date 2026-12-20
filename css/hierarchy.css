@@ -1,0 +1,122 @@
+/* ============================================================================
+   HIERARKI VISUAL: satu lapisan penyempurnaan di atas semua gaya lain.
+   Dimuat PALING AKHIR. Tidak ada file lain yang diubah.
+   Tidak cocok? Hapus <link rel="stylesheet" href="css/hierarchy.css"> di
+   index.html, tampilan langsung kembali seperti sebelumnya.
+
+   Prinsip:
+   1. Warna aksen (kuning) hanya untuk SATU hal terpenting per layar:
+      tombol utama, tab aktif, angka penting, dan pilihan yang dipilih.
+   2. Tombol sekunder dan tombol berbahaya lebih tenang dari tombol utama.
+   3. Judul kartu memakai warna teks; label kecil memakai warna redup.
+   4. Ukuran judul konsisten: h1 halaman > judul kartu > label.
+   ========================================================================== */
+
+/* ---------- 1. Brand: bukan tautan bergaris bawah ---------- */
+.brand, .brand:hover { text-decoration: none; color: var(--text); }
+.brand__txt b { color: var(--text); }
+.brand__txt span { color: var(--text-mute); }
+
+/* ---------- 2. Label kecil (eyebrow): selebar isinya, tidak merentang ---------- */
+.eyebrow { align-self: flex-start; width: fit-content; max-width: 100%; }
+
+/* ---------- 3. Judul halaman dan judul kartu ---------- */
+.page__head { gap: 8px; margin-bottom: 6px; }
+.page__head h1 { letter-spacing: -.02em; line-height: var(--lh-tight); }
+.page__head .lead { max-width: 60ch; }
+
+/* Judul kartu: warna teks (bukan kuning), ukuran seragam */
+.doc h3,
+.legend-card > h2,
+.dash > h3 {
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: var(--fs-700);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: var(--lh-snug);
+  margin-bottom: 0;   /* jarak diatur oleh gap kartu */
+}
+/* Penanda kecil beraksen di depan judul kartu: tetap ada sentuhan warna */
+.doc > h3::before,
+.legend-card > h2::before,
+.dash > h3::before {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: 4px; height: 1em; margin: -2px 9px 0 0; border-radius: 4px;
+  background: var(--accent);
+}
+.dash__sub { color: var(--text-dim); font-size: var(--fs-500); }
+
+/* Isi kartu: teks redup supaya judul lebih menonjol */
+.doc p, .doc li { color: var(--text-dim); }
+.doc strong, .doc b { color: var(--text); }
+
+/* ---------- 4. Tabel: kepala kolom sebagai label, bukan isi ---------- */
+.tbl th {
+  font-family: var(--font-body);
+  font-size: var(--fs-200); font-weight: 700;
+  text-transform: uppercase; letter-spacing: var(--tr-wide);
+  color: var(--text-mute);
+}
+.tbl td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.tbl td { color: var(--text-dim); }
+
+/* ---------- 5. Tombol ikon di bar atas: netral, aksen hanya bila panel terbuka ---------- */
+.iconbtn.on {
+  background: linear-gradient(180deg, var(--surface-3) 0%, var(--surface-2) 70%);
+  color: var(--text);
+  box-shadow: 0 3px 0 var(--line-strong), 0 7px 12px rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .14);
+}
+/* Saat semua suara dibisukan: tanda merah halus supaya mudah disadari */
+#btnSfx[aria-pressed="true"] {
+  color: var(--bad);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--bad) 55%, #000), 0 7px 12px rgba(0, 0, 0, .2), inset 0 0 0 1px rgb(240 87 74 / .45);
+}
+
+/* ---------- 6. Tombol sekunder lebih tenang dari tombol utama ---------- */
+/* Toko Siaga, tombol cadangan di tab Progres, dan tombol biasa di modal (Batal, Beranda):
+   tombol permukaan yang tenang, bukan biru penuh */
+#btnStore,
+#view-data .doc .btn:not(.btn--danger):not(.btn--primary),
+#modalRoot .btn:not(.btn--danger):not(.btn--primary) {
+  --f: var(--surface-2);
+  --t: var(--surface-3);
+  --e: var(--line-strong);
+  --ink: var(--text);
+  text-shadow: none;
+}
+#btnStore .ic,
+#view-data .doc .btn:not(.btn--danger):not(.btn--primary) .ic { color: var(--info); }
+
+/* Keluar dan Hapus: merah lembut, merah penuh hanya untuk konfirmasi di modal */
+.btn--danger {
+  --f: color-mix(in srgb, var(--bad) 16%, var(--surface-2));
+  --t: color-mix(in srgb, var(--bad) 24%, var(--surface-3));
+  --e: color-mix(in srgb, var(--bad) 45%, #000);
+  --ink: color-mix(in srgb, var(--bad) 55%, #fff);
+  text-shadow: none;
+}
+.modal .btn--danger, #modalRoot .btn--danger {
+  --f: #E8493F; --t: #FF7468; --e: #9C241C; --ink: #fff;
+}
+
+/* ---------- 7. Pilihan yang dipilih: lebih jelas dari yang lain ----------
+   Kuning transparan di atas biru tua tampak abu-abu kusam, jadi pilihan aktif
+   memakai permukaan biru yang lebih terang + garis kuning. */
+.seg-pick__thumb {
+  background: var(--surface-3);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .35), 0 8px 20px rgba(0, 0, 0, .25);
+}
+.seg-pick .choice input:checked + span { color: var(--accent-text, var(--text)); font-weight: 800; }
+.seg-pick .choice > span { color: var(--text-dim); }
+.choice input:checked + span { background: var(--surface-3); }
+.choice input:checked + span > :not(small) { color: var(--text); }
+
+/* ---------- 8. Beranda: angka statistik sebagai sorotan, label redup ---------- */
+.stat span { color: var(--text-mute); }
+
+/* ---------- 9. Tema terang: penanda judul tetap terbaca ---------- */
+:root[data-theme="light"] .doc > h3::before,
+:root[data-theme="light"] .legend-card > h2::before,
+:root[data-theme="light"] .dash > h3::before { background: color-mix(in srgb, var(--accent) 80%, #000); }
